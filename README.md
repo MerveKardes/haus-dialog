@@ -33,6 +33,7 @@ Capstone project of a full-stack Weiterbildung.
 
 ```
 haus-dialog/
+├── compose.yaml local PostgreSQL for development
 ├── backend/     Spring Boot app (Maven, with Maven Wrapper)
 ├── frontend/    Vite + React + TypeScript
 └── docs/
@@ -53,9 +54,18 @@ The editable version is [`docs/database-schema.excalidraw`](docs/database-schema
 
 - Java 25 (JDK)
 - Node.js 24 and npm
+- Docker Desktop (running)
 - Git
 
 Maven does not need to be installed; the project uses the Maven Wrapper (`./mvnw`).
+
+### Database
+
+```bash
+docker compose up -d
+```
+
+Starts PostgreSQL 18 on `localhost:5432` (database, user and password: `hausdialog`, for local use only). Data is kept in the Docker volume `pgdata`. `docker compose stop` stops it; `docker compose down -v` also deletes the data.
 
 ### Backend
 
@@ -64,7 +74,7 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-The API runs on http://localhost:8080. For now the backend uses an in-memory H2 database, so it starts without any setup; all data is lost on restart.
+The API runs on http://localhost:8080. Without further settings the `dev` profile is active and connects to the Compose database; Hibernate creates the tables from the entities.
 
 ### Frontend
 
@@ -83,22 +93,27 @@ cd backend
 ./mvnw verify
 ```
 
+The backend tests need a running Docker: Testcontainers starts a temporary PostgreSQL for them. The Compose database does not have to be running.
+
 ```bash
 cd frontend
 npm run lint
 ```
 
-## Environment variables
+## Profiles and environment variables
 
-None are required yet. The following variables are introduced together with the PostgreSQL setup:
+| Profile | When | Database settings |
+| --- | --- | --- |
+| `dev` | default, local development | env variables below, with defaults for the Compose database |
+| `prod` | deployment (`SPRING_PROFILES_ACTIVE=prod`) | env variables below, **required**; the app does not start without them |
 
-| Variable | Purpose |
-| --- | --- |
-| `DB_URL` | JDBC URL of the PostgreSQL database |
-| `DB_USER` | database user |
-| `DB_PASSWORD` | database password |
+| Variable | Purpose | `dev` default |
+| --- | --- | --- |
+| `DB_URL` | JDBC URL of the PostgreSQL database | `jdbc:postgresql://localhost:5432/hausdialog` |
+| `DB_USER` | database user | `hausdialog` |
+| `DB_PASSWORD` | database password | `hausdialog` |
 
-Secrets are never committed. Put local values in a `.env` file (ignored by Git) or in your IntelliJ run configuration.
+Real credentials are never committed. Set them as environment variables on the hosting platform or in your IntelliJ run configuration.
 
 ## Project status
 
