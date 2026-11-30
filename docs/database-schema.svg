@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -240 1950 1592" width="1950" height="1592">
+<rect x="-30" y="-240" width="1950" height="1592" fill="#ffffff"/>
+<text x="0" y="-200" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1e1e1e" xml:space="preserve">HausDialog – Database (PostgreSQL)</text>
+<text x="0" y="-166" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#5e5a68" xml:space="preserve">PK primary key  ·  FK foreign key  ·  UQ unique  ·  ", null" = nullable  ·  line: bar = one, crow's foot = many</text>
+<rect x="0" y="-146" width="22" height="16" rx="3" fill="#a5d8ff" stroke="#1e1e1e"/>
+<text x="30" y="-133" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">Users &amp; buildings</text>
+<rect x="202" y="-146" width="22" height="16" rx="3" fill="#ffec99" stroke="#1e1e1e"/>
+<text x="232" y="-133" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">Tickets</text>
+<rect x="324" y="-146" width="22" height="16" rx="3" fill="#b2f2bb" stroke="#1e1e1e"/>
+<text x="354" y="-133" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">Board &amp; neighborhood</text>
+<rect x="550" y="-146" width="22" height="16" rx="3" fill="#d0bfff" stroke="#1e1e1e"/>
+<text x="580" y="-133" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">Rent</text>
+<rect x="480" y="0" width="360" height="130" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M480,40 V10 a10,10 0 0 1 10,-10 H830 a10,10 0 0 1 10,10 V40 Z" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="494" y="27" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">buildings</text>
+<text x="494" y="58" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="526" y="58" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="685" y="58" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="526" y="84" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">name</text>
+<text x="685" y="84" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="526" y="110" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">address</text>
+<text x="685" y="110" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<rect x="480" y="360" width="360" height="156" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M480,400 V370 a10,10 0 0 1 10,-10 H830 a10,10 0 0 1 10,10 V400 Z" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="494" y="387" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">apartments</text>
+<text x="494" y="418" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="526" y="418" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="685" y="418" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="494" y="444" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="526" y="444" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">building_id</text>
+<text x="685" y="444" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="526" y="470" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">number</text>
+<text x="685" y="470" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="526" y="496" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">floor</text>
+<text x="685" y="496" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">int</text>
+<rect x="960" y="300" width="360" height="260" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M960,340 V310 a10,10 0 0 1 10,-10 H1310 a10,10 0 0 1 10,10 V340 Z" fill="#a5d8ff" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="974" y="327" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">app_users</text>
+<text x="974" y="358" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="1006" y="358" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="1165" y="358" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="974" y="384" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#e8590c" xml:space="preserve">UQ</text>
+<text x="1006" y="384" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">email</text>
+<text x="1165" y="384" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="1006" y="410" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">password_hash</text>
+<text x="1165" y="410" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="1006" y="436" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">full_name</text>
+<text x="1165" y="436" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="1006" y="462" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">role</text>
+<text x="1165" y="462" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="974" y="488" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="1006" y="488" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">apartment_id</text>
+<text x="1165" y="488" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint, null</text>
+<text x="1006" y="514" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">company_name</text>
+<text x="1165" y="514" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar, null</text>
+<text x="1006" y="540" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">trade</text>
+<text x="1165" y="540" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar, null</text>
+<rect x="480" y="620" width="360" height="442" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M480,660 V630 a10,10 0 0 1 10,-10 H830 a10,10 0 0 1 10,10 V660 Z" fill="#ffec99" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="494" y="647" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">tickets</text>
+<text x="494" y="678" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="526" y="678" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="685" y="678" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="526" y="704" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">title</text>
+<text x="685" y="704" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="526" y="730" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">description</text>
+<text x="685" y="730" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">text</text>
+<text x="526" y="756" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">category</text>
+<text x="685" y="756" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="526" y="782" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">location</text>
+<text x="685" y="782" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="526" y="808" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">status</text>
+<text x="685" y="808" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="494" y="834" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="526" y="834" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">created_by</text>
+<text x="685" y="834" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="494" y="860" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="526" y="860" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">apartment_id</text>
+<text x="685" y="860" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint, null</text>
+<text x="494" y="886" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="526" y="886" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">assignee_id</text>
+<text x="685" y="886" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint, null</text>
+<text x="526" y="912" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">appointment_from</text>
+<text x="685" y="912" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz, null</text>
+<text x="526" y="938" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">appointment_to</text>
+<text x="685" y="938" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz, null</text>
+<text x="526" y="964" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">assigned_at</text>
+<text x="685" y="964" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz, null</text>
+<text x="526" y="990" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">done_at</text>
+<text x="685" y="990" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz, null</text>
+<text x="526" y="1016" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">created_at</text>
+<text x="685" y="1016" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz</text>
+<text x="526" y="1042" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">updated_at</text>
+<text x="685" y="1042" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz</text>
+<rect x="480" y="1140" width="360" height="182" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M480,1180 V1150 a10,10 0 0 1 10,-10 H830 a10,10 0 0 1 10,10 V1180 Z" fill="#ffec99" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="494" y="1167" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">ticket_comments</text>
+<text x="494" y="1198" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="526" y="1198" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="685" y="1198" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="494" y="1224" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="526" y="1224" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">ticket_id</text>
+<text x="685" y="1224" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="494" y="1250" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="526" y="1250" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">author_id</text>
+<text x="685" y="1250" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="526" y="1276" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">body</text>
+<text x="685" y="1276" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">text</text>
+<text x="526" y="1302" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">created_at</text>
+<text x="685" y="1302" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz</text>
+<rect x="1440" y="-100" width="360" height="260" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M1440,-60 V-90 a10,10 0 0 1 10,-10 H1790 a10,10 0 0 1 10,10 V-60 Z" fill="#b2f2bb" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1454" y="-73" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">announcements</text>
+<text x="1454" y="-42" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="1486" y="-42" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="1645" y="-42" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="1486" y="-16" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">title</text>
+<text x="1645" y="-16" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="1486" y="10" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">body</text>
+<text x="1645" y="10" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">text</text>
+<text x="1486" y="36" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">category</text>
+<text x="1645" y="36" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="1486" y="62" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">event_date</text>
+<text x="1645" y="62" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">date</text>
+<text x="1454" y="88" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="1486" y="88" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">building_id</text>
+<text x="1645" y="88" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint, null</text>
+<text x="1454" y="114" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="1486" y="114" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">author_id</text>
+<text x="1645" y="114" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="1486" y="140" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">created_at</text>
+<text x="1645" y="140" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz</text>
+<rect x="1440" y="240" width="360" height="260" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M1440,280 V250 a10,10 0 0 1 10,-10 H1790 a10,10 0 0 1 10,10 V280 Z" fill="#b2f2bb" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1454" y="267" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">posts</text>
+<text x="1454" y="298" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="1486" y="298" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="1645" y="298" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="1486" y="324" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">title</text>
+<text x="1645" y="324" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="1486" y="350" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">body</text>
+<text x="1645" y="350" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">text</text>
+<text x="1486" y="376" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">type</text>
+<text x="1645" y="376" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="1486" y="402" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">closed</text>
+<text x="1645" y="402" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">boolean</text>
+<text x="1486" y="428" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">author_display</text>
+<text x="1645" y="428" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<text x="1454" y="454" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="1486" y="454" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">author_id</text>
+<text x="1645" y="454" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="1486" y="480" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">created_at</text>
+<text x="1645" y="480" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz</text>
+<rect x="1440" y="580" width="360" height="182" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M1440,620 V590 a10,10 0 0 1 10,-10 H1790 a10,10 0 0 1 10,10 V620 Z" fill="#b2f2bb" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1454" y="607" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">post_comments</text>
+<text x="1454" y="638" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="1486" y="638" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="1645" y="638" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="1454" y="664" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="1486" y="664" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">post_id</text>
+<text x="1645" y="664" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="1454" y="690" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="1486" y="690" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">author_id</text>
+<text x="1645" y="690" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="1486" y="716" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">body</text>
+<text x="1645" y="716" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">text</text>
+<text x="1486" y="742" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">created_at</text>
+<text x="1645" y="742" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">timestamptz</text>
+<rect x="0" y="320" width="360" height="156" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M0,360 V330 a10,10 0 0 1 10,-10 H350 a10,10 0 0 1 10,10 V360 Z" fill="#d0bfff" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="14" y="347" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">rent_charges</text>
+<text x="14" y="378" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="46" y="378" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="205" y="378" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="14" y="404" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="46" y="404" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">apartment_id</text>
+<text x="205" y="404" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="46" y="430" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">month</text>
+<text x="205" y="430" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">date</text>
+<text x="46" y="456" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">amount_due</text>
+<text x="205" y="456" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">numeric(10,2)</text>
+<rect x="0" y="540" width="360" height="182" rx="10" fill="#ffffff" stroke="#1e1e1e" stroke-width="1.5"/>
+<path d="M0,580 V550 a10,10 0 0 1 10,-10 H350 a10,10 0 0 1 10,10 V580 Z" fill="#d0bfff" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="14" y="567" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e1e1e" xml:space="preserve">payments</text>
+<text x="14" y="598" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#c92a2a" xml:space="preserve">PK</text>
+<text x="46" y="598" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">id</text>
+<text x="205" y="598" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="14" y="624" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#1971c2" xml:space="preserve">FK</text>
+<text x="46" y="624" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">apartment_id</text>
+<text x="205" y="624" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">bigint</text>
+<text x="46" y="650" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">booked_on</text>
+<text x="205" y="650" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">date</text>
+<text x="46" y="676" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">amount</text>
+<text x="205" y="676" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">numeric(10,2)</text>
+<text x="46" y="702" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#1e1e1e" xml:space="preserve">reference</text>
+<text x="205" y="702" font-family="'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#868e96" xml:space="preserve">varchar</text>
+<rect x="0" y="-100" width="440" height="320" rx="10" fill="#f8f9fa" stroke="#868e96"/>
+<text x="14" y="-72" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1e1e1e" xml:space="preserve">Notes</text>
+<text x="14" y="-44" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">- Enums stored as varchar: role, trade, status,</text>
+<text x="14" y="-22" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">  category, location, type, author_display</text>
+<text x="14" y="0" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">- Money: numeric(10,2)  ↔  BigDecimal</text>
+<text x="14" y="22" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">- rent_charges.month = first day of the month</text>
+<text x="14" y="44" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">- Rent status PAID / PARTIAL / OPEN is computed</text>
+<text x="14" y="66" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">  from charges vs. payments, never stored</text>
+<text x="14" y="88" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">- app_users: tenants have apartment_id;</text>
+<text x="14" y="110" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">  craftsmen have company_name + trade;</text>
+<text x="14" y="132" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">  managers have neither</text>
+<text x="14" y="154" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">- tickets.apartment_id null: common area / payment</text>
+<text x="14" y="176" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">- tickets.assignee_id → a CRAFTSMAN user</text>
+<text x="14" y="198" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">- announcements.building_id null = whole complex</text>
+<rect x="1440" y="840" width="450" height="320" rx="10" fill="#f8f9fa" stroke="#868e96"/>
+<text x="1454" y="868" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1e1e1e" xml:space="preserve">Enums</text>
+<text x="1454" y="896" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">Role: TENANT, MANAGER, CRAFTSMAN</text>
+<text x="1454" y="918" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">Trade: GLAZIER, PLUMBER, ELECTRICIAN,</text>
+<text x="1454" y="940" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">  HEATING, CARETAKER, OTHER</text>
+<text x="1454" y="962" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">TicketStatus: OPEN, IN_PROGRESS, DONE</text>
+<text x="1454" y="984" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">TicketCategory: WINDOWS_DOORS, PLUMBING,</text>
+<text x="1454" y="1006" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">  HEATING, ELECTRICAL, PAYMENT, OTHER</text>
+<text x="1454" y="1028" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">TicketLocation: APARTMENT, GARAGE, OUTDOOR,</text>
+<text x="1454" y="1050" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">  KITA, WASTE_AREA, STAIRWELL, ENTRANCE, BASEMENT</text>
+<text x="1454" y="1072" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">AnnouncementCategory: GARAGE, WASTE, KITA,</text>
+<text x="1454" y="1094" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">  MAINTENANCE, GENERAL</text>
+<text x="1454" y="1116" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">PostType: HELP_WANTED, INFO, LOST_FOUND</text>
+<text x="1454" y="1138" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#495057" xml:space="preserve">AuthorDisplay: NAME, APARTMENT, NAME_AND_APARTMENT</text>
+<polyline points="660,130 660,360" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="652.0" y1="142.0" x2="668.0" y2="142.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="660.0" y1="344.0" x2="669.0" y2="360.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="660.0" y1="344.0" x2="651.0" y2="360.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="840,83 1440,83" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="852.0" y1="91.0" x2="852.0" y2="75.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1424.0" y1="83.0" x2="1440.0" y2="74.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1424.0" y1="83.0" x2="1440.0" y2="92.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="840,483 960,483" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="852.0" y1="491.0" x2="852.0" y2="475.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="944.0" y1="483.0" x2="960.0" y2="474.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="944.0" y1="483.0" x2="960.0" y2="492.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="660,516 660,620" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="652.0" y1="528.0" x2="668.0" y2="528.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="660.0" y1="604.0" x2="669.0" y2="620.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="660.0" y1="604.0" x2="651.0" y2="620.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="480,399 360,399" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="468.0" y1="391.0" x2="468.0" y2="407.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="376.0" y1="399.0" x2="360.0" y2="408.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="376.0" y1="399.0" x2="360.0" y2="390.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="480,500 420,500 420,619 360,619" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="468.0" y1="492.0" x2="468.0" y2="508.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="376.0" y1="619.0" x2="360.0" y2="628.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="376.0" y1="619.0" x2="360.0" y2="610.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="1050,560 1050,829 840,829" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="1042.0" y1="572.0" x2="1058.0" y2="572.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="856.0" y1="829.0" x2="840.0" y2="838.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="856.0" y1="829.0" x2="840.0" y2="820.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="1110,560 1110,881 840,881" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="1102.0" y1="572.0" x2="1118.0" y2="572.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="856.0" y1="881.0" x2="840.0" y2="890.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="856.0" y1="881.0" x2="840.0" y2="872.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="1170,560 1170,1245 840,1245" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="1162.0" y1="572.0" x2="1178.0" y2="572.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="856.0" y1="1245.0" x2="840.0" y2="1254.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="856.0" y1="1245.0" x2="840.0" y2="1236.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="660,1062 660,1140" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="652.0" y1="1074.0" x2="668.0" y2="1074.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="660.0" y1="1124.0" x2="669.0" y2="1140.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="660.0" y1="1124.0" x2="651.0" y2="1140.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="1260,300 1260,109 1440,109" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="1268.0" y1="288.0" x2="1252.0" y2="288.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1424.0" y1="109.0" x2="1440.0" y2="100.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1424.0" y1="109.0" x2="1440.0" y2="118.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="1320,449 1440,449" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="1332.0" y1="457.0" x2="1332.0" y2="441.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1424.0" y1="449.0" x2="1440.0" y2="440.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1424.0" y1="449.0" x2="1440.0" y2="458.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="1320,530 1380,530 1380,685 1440,685" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="1332.0" y1="538.0" x2="1332.0" y2="522.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1424.0" y1="685.0" x2="1440.0" y2="676.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1424.0" y1="685.0" x2="1440.0" y2="694.0" stroke="#495057" stroke-width="1.8"/>
+<polyline points="1620,500 1620,580" fill="none" stroke="#495057" stroke-width="1.8"/>
+<line x1="1612.0" y1="512.0" x2="1628.0" y2="512.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1620.0" y1="564.0" x2="1629.0" y2="580.0" stroke="#495057" stroke-width="1.8"/>
+<line x1="1620.0" y1="564.0" x2="1611.0" y2="580.0" stroke="#495057" stroke-width="1.8"/>
+</svg>
