@@ -27,7 +27,7 @@ This file is the source of truth for all decisions. The look of the app follows 
 
 | Role | Who | Can do |
 | --- | --- | --- |
-| `TENANT` (Mieter) | lives in one apartment | report damage, see and comment on own tickets, read board, write neighborhood posts, see own rent account, send a payment question |
+| `TENANT` (Mieter) | lives in one apartment | report damage, see and comment on own tickets, edit own ticket while `OPEN`, read board, write neighborhood posts, see own rent account, send a payment question |
 | `MANAGER` (Hausverwaltung) | property management | see and filter all tickets, assign tickets to craftsmen, change status, publish announcements, moderate posts, create rent charges, book payments |
 | `CRAFTSMAN` (Handwerker) | external company, e.g. glazier, plumber, electrician | see **only tickets assigned to them**, set an appointment, comment, mark a ticket as done |
 
@@ -44,6 +44,7 @@ OPEN ──(manager assigns craftsman)──> IN_PROGRESS ──(craftsman or ma
 - Only the assigned craftsman or a manager may set `DONE`; this sets `done_at`. A manager may reopen a ticket (`DONE` → `OPEN`), which clears `assignee_id`, `assigned_at`, `done_at` and the appointment.
 - The tenant's progress bar ("Gemeldet · 24.11. → In Bearbeitung · 25.11. → Erledigt") uses `created_at`, `assigned_at` and `done_at`.
 - Invalid transitions return 400.
+- The tenant who reported a ticket may edit its title, description, category and location only while it is `OPEN` (`PUT /api/tickets/{id}`); afterwards 400 `TICKET_NOT_EDITABLE`, others 403. Later information goes into comments. Tickets are never deleted.
 
 ## Tech stack
 
@@ -131,6 +132,7 @@ The Kita is run by a separate provider (Träger), not by the property management
 | GET | `/api/tickets?status=&category=&buildingId=` | all (tenant: own, craftsman: assigned, manager: all) |
 | GET | `/api/tickets/{id}` | owner, assigned craftsman, manager |
 | POST | `/api/tickets` | tenant |
+| PUT | `/api/tickets/{id}` | owner (tenant), only while `OPEN` |
 | PATCH | `/api/tickets/{id}/status` | manager, assigned craftsman (only `DONE`) |
 | PATCH | `/api/tickets/{id}/assignee` | manager |
 | PATCH | `/api/tickets/{id}/appointment` | assigned craftsman, manager |
@@ -233,6 +235,7 @@ Routes (German URLs):
 - [ ] `TicketComment` + shared `CommentThread` component (tenant, manager, craftsman)
 - [ ] Tenant detail page shows assigned company, appointment window and progress bar (`assigned_at`, `done_at`)
 - [ ] Manager `/verwaltung/handwerker`: read-only craftsmen list
+- [ ] Tenant edits own ticket while `OPEN`
 
 ### Week 4 – Board and rent account
 - [ ] Announcements: CRUD for manager, category, target building, event date
