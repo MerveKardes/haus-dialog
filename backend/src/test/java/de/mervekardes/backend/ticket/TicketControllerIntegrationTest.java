@@ -1,0 +1,195 @@
+package de.mervekardes.backend.ticket;
+
+import de.mervekardes.backend.TestcontainersConfiguration;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+class TicketControllerIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private TicketRepository ticketRepository;
+
+    @BeforeEach
+    void cleanDatabase() {
+        ticketRepository.deleteAll();
+    }
+
+    // POST /api/tickets
+
+    @Test
+    void createTicket_returns201AndOpenTicket() throws Exception {
+        String body = """
+                {
+                  "title": "Fenster kaputt",
+                  "description": "Glas im Wohnzimmer hat einen Riss",
+                  "category": "WINDOWS_DOORS",
+                  "location": "APARTMENT"
+                }
+                """;
+
+        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.title").value("Fenster kaputt"))
+                .andExpect(jsonPath("$.category").value("WINDOWS_DOORS"))
+                .andExpect(jsonPath("$.location").value("APARTMENT"))
+                .andExpect(jsonPath("$.status").value("OPEN"))
+                .andExpect(jsonPath("$.createdAt").isNotEmpty());
+
+        assertThat(ticketRepository.count()).isEqualTo(1);
+    }
+
+    @Test
+    void createTicket_withBlankTitle_returns400ValidationFailed() throws Exception {
+        String body = """
+                {
+                  "title": " ",
+                  "description": "Glas hat einen Riss",
+                  "category": "WINDOWS_DOORS",
+                  "location": "APARTMENT"
+                }
+                """;
+
+        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").value("title: must not be blank"));
+
+        assertThat(ticketRepository.count()).isZero();
+    }
+
+    @Test
+    void createTicket_withUnknownCategory_returns400MalformedRequest() throws Exception {
+        String body = """
+                {
+                  "title": "Fenster kaputt",
+                  "description": "Glas hat einen Riss",
+                  "category": "KAPUTT",
+                  "location": "APARTMENT"
+                }
+                """;
+
+        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    // GET /api/tickets
+
+    @Test
+    void getAllTickets_returnsNewestFirst() throws Exception {
+        saveTicket("Alt", TicketStatus.OPEN);
+        saveTicket("Neu", TicketStatus.OPEN);
+
+        mockMvc.perform(get("/api/tickets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].title").value("Neu"))
+                .andExpect(jsonPath("$[1].title").value("Alt"));
+    }
+
+    @Test
+    void getAllTickets_withStatus_returnsOnlyMatchingTickets() throws Exception {
+        saveTicket("Offen", TicketStatus.OPEN);
+        saveTicket("Erledigt", TicketStatus.DONE);
+
+        mockMvc.perform(get("/api/tickets").param("status", "DONE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Erledigt"));
+    }
+
+    @Test
+    void getAllTickets_withUnknownStatus_returns400MalformedRequest() throws Exception {
+        mockMvc.perform(get("/api/tickets").param("status", "XYZ"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    // GET /api/tickets/{id}
+
+    @Test
+    void getTicket_returnsTicket() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(ticket.getId()))
+                .andExpect(jsonPath("$.title").value("Fenster kaputt"));
+    }
+
+    @Test
+    void getTicket_withUnknownId_returns404() throws Exception {
+        mockMvc.perform(get("/api/tickets/{id}", 999999))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TICKET_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("Ticket 999999 not found"));
+    }
+
+    // PATCH /api/tickets/{id}/status
+
+    @Test
+    void updateStatus_changesStatus() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "IN_PROGRESS" }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+
+        Ticket updated = ticketRepository.findById(ticket.getId()).orElseThrow();
+        assertThat(updated.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(updated.getUpdatedAt()).isAfter(ticket.getUpdatedAt());
+    }
+
+    @Test
+    void updateStatus_withUnknownId_returns404() throws Exception {
+        mockMvc.perform(patch("/api/tickets/{id}/status", 999999)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "DONE" }
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TICKET_NOT_FOUND"));
+    }
+
+    @Test
+    void updateStatus_withoutStatus_returns400ValidationFailed() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").value("status: must not be null"));
+    }
+
+    private Ticket saveTicket(String title, TicketStatus status) {
+        Ticket ticket = new Ticket(title, "Beschreibung", TicketCategory.OTHER, TicketLocation.GARAGE);
+        ticket.setStatus(status);
+        return ticketRepository.save(ticket);
+    }
+}
