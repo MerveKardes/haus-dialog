@@ -12,7 +12,11 @@
     "welcome": "Welcome to HausDialog."
   },
   "tickets": {
-    "title": "Requests"
+    "title": "Requests",
+    "filter": "Filter by status",
+    "all": "All",
+    "empty": "No requests found.",
+    "reportedOn": "reported on {{date}}"
   },
   "notFound": {
     "title": "Page not found",
@@ -22,6 +26,10 @@
     "OPEN": "Open",
     "IN_PROGRESS": "In progress",
     "DONE": "Done"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong. Please try again."
   },
   "ticketCategory": {
     "WINDOWS_DOORS": "Windows and doors",

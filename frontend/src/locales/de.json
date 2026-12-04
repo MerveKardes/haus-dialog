@@ -12,7 +12,11 @@
     "welcome": "Willkommen bei HausDialog."
   },
   "tickets": {
-    "title": "Meldungen"
+    "title": "Meldungen",
+    "filter": "Nach Status filtern",
+    "all": "Alle",
+    "empty": "Keine Meldungen gefunden.",
+    "reportedOn": "gemeldet am {{date}}"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -22,6 +26,10 @@
     "OPEN": "Offen",
     "IN_PROGRESS": "In Bearbeitung",
     "DONE": "Erledigt"
+  },
+  "common": {
+    "loading": "Wird geladen...",
+    "error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
   },
   "ticketCategory": {
     "WINDOWS_DOORS": "Fenster und Türen",
