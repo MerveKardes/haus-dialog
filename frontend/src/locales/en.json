@@ -1,0 +1,52 @@
+{
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Overview",
+    "tickets": "Requests"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "dashboard": {
+    "title": "Overview",
+    "welcome": "Welcome to HausDialog."
+  },
+  "tickets": {
+    "title": "Requests",
+    "filter": "Filter by status",
+    "all": "All",
+    "empty": "No requests found.",
+    "reportedOn": "reported on {{date}}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "backHome": "Back to overview"
+  },
+  "ticketStatus": {
+    "OPEN": "Open",
+    "IN_PROGRESS": "In progress",
+    "DONE": "Done"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong. Please try again."
+  },
+  "ticketCategory": {
+    "WINDOWS_DOORS": "Windows and doors",
+    "PLUMBING": "Plumbing",
+    "HEATING": "Heating",
+    "ELECTRICAL": "Electrical",
+    "PAYMENT": "Payment",
+    "OTHER": "Other"
+  },
+  "ticketLocation": {
+    "APARTMENT": "Apartment",
+    "GARAGE": "Garage",
+    "OUTDOOR": "Outdoor area",
+    "KITA": "Daycare (Kita)",
+    "WASTE_AREA": "Waste area",
+    "STAIRWELL": "Stairwell",
+    "ENTRANCE": "Entrance",
+    "BASEMENT": "Basement"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "nav": {
+    "label": "Hauptnavigation",
+    "dashboard": "Übersicht",
+    "tickets": "Meldungen"
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "dashboard": {
+    "title": "Übersicht",
+    "welcome": "Willkommen bei HausDialog."
+  },
+  "tickets": {
+    "title": "Meldungen",
+    "filter": "Nach Status filtern",
+    "all": "Alle",
+    "empty": "Keine Meldungen gefunden.",
+    "reportedOn": "gemeldet am {{date}}"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "backHome": "Zur Übersicht"
+  },
+  "ticketStatus": {
+    "OPEN": "Offen",
+    "IN_PROGRESS": "In Bearbeitung",
+    "DONE": "Erledigt"
+  },
+  "common": {
+    "loading": "Wird geladen...",
+    "error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+  },
+  "ticketCategory": {
+    "WINDOWS_DOORS": "Fenster und Türen",
+    "PLUMBING": "Sanitär",
+    "HEATING": "Heizung",
+    "ELECTRICAL": "Elektrik",
+    "PAYMENT": "Zahlung",
+    "OTHER": "Sonstiges"
+  },
+  "ticketLocation": {
+    "APARTMENT": "Wohnung",
+    "GARAGE": "Tiefgarage",
+    "OUTDOOR": "Außenbereich",
+    "KITA": "Kita",
+    "WASTE_AREA": "Müllplatz",
+    "STAIRWELL": "Treppenhaus",
+    "ENTRANCE": "Eingang",
+    "BASEMENT": "Keller"
+  }
+}
