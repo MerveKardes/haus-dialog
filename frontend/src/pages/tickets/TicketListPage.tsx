@@ -39,7 +39,7 @@ function TicketListPage() {
       }
     }
 
-    fetchTickets()
+    void fetchTickets()
 
     return () => {
       ignore = true
