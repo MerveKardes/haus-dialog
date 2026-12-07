@@ -1,0 +1,159 @@
+/* Phones: sidebar stacks above the content. From 900px: sidebar on the left. */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar {
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-brand {
+  padding: 4px 8px;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.sidebar-brand:hover {
+  color: var(--color-text);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--min-touch);
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-nav-text);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: var(--color-page);
+  color: var(--color-nav-text);
+}
+
+.nav-link.active {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 10px 16px;
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topbar-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.content {
+  width: 100%;
+  max-width: 1160px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-text {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 900px) {
+  .app {
+    flex-direction: row;
+  }
+
+  .sidebar {
+    width: 264px;
+    flex: none;
+    border-bottom: none;
+    border-right: 1px solid var(--color-border);
+    padding: 20px 16px;
+  }
+
+  .topbar {
+    padding: 14px 32px;
+  }
+
+  .content {
+    padding: 32px;
+  }
+}
+
+.language-switch {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+}
+
+.language-switch button {
+  min-width: var(--min-touch);
+  min-height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.language-switch button[aria-pressed='true'] {
+  background: var(--color-card);
+  color: var(--color-text);
+  font-weight: 700;
+}
