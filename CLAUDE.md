@@ -197,7 +197,7 @@ Routes (German URLs):
 - Logo: speech bubble with a house inside, on an accent-colored rounded square.
 - Colors: accent `#5B3E96` (plum), accent tint `#EEE9F7`, page background `#F6F5F8`, cards `#FFFFFF` with border `#E4E2EA`, text `#1D1A24`, muted text `#5E5A68`.
 - Status pills: Offen `#FCE3CC` / `#8A3300`, In Bearbeitung `#DCE8FA` / `#1D4C8F`, Erledigt `#E1EEE7` / `#24573F`.
-- Fonts: Space Grotesk for headings, Inter for body text.
+- Font: Manrope for headings and body text (headings bold, slightly tighter letter spacing).
 - Rounded cards (about 14px), buttons at least 44px high, mobile-first.
 - Demo name of the complex: "Wohnanlage Lindenhof".
 
@@ -206,6 +206,7 @@ Routes (German URLs):
 - **Sidebar badges** show counts of open items (e.g. own open tickets, upcoming announcements), not "unread"; there is no read tracking.
 - **Waste collection box** ("Müllabfuhr diese Woche", bin spot): not in the MVP; the tenant dashboard shows "Demnächst" announcements there instead. See "If time allows".
 - **Post author label:** the mockup shows only "Haus 12"; the app follows the `authorLabel` rules above (shortest form is "Haus 12 · Whg. 2C").
+- **Font:** the mockups use Space Grotesk and Inter; the app uses Manrope everywhere for a cleaner, more modern look.
 - **Payment tickets** in the manager table show the category ("Zahlung") in the location column because they have no physical location.
 
 ## 5-week plan

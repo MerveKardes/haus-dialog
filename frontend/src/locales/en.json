@@ -16,7 +16,31 @@
     "filter": "Filter by status",
     "all": "All",
     "empty": "No requests found.",
-    "reportedOn": "reported on {{date}}"
+    "reportedOn": "reported on {{date}}",
+    "new": "Report a problem"
+  },
+  "ticketForm": {
+    "title": "Report a problem",
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. Bathroom window won't close",
+    "descriptionLabel": "Description",
+    "categoryLabel": "Category",
+    "locationLabel": "Location",
+    "choose": "Please choose",
+    "submit": "Send report",
+    "submitting": "Sending...",
+    "sent": "Report sent",
+    "cancel": "Cancel"
+  },
+  "ticketDetail": {
+    "back": "← Back to requests",
+    "notFound": "This request was not found.",
+    "description": "Description",
+    "statusLabel": "Change status",
+    "save": "Save status",
+    "saving": "Saving...",
+    "saved": "Status saved",
+    "updatedOn": "last changed on {{date}}"
   },
   "notFound": {
     "title": "Page not found",
@@ -29,6 +53,7 @@
   },
   "common": {
     "loading": "Loading...",
+    "notifications": "Notifications",
     "error": "Something went wrong. Please try again."
   },
   "ticketCategory": {

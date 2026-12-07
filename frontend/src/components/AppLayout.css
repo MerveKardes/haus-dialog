@@ -34,6 +34,7 @@
   display: flex;
   align-items: center;
   min-height: var(--min-touch);
+  gap: 10px;
   padding: 0 12px;
   border-radius: var(--radius-control);
   font-size: 14px;
@@ -73,8 +74,15 @@
 }
 
 .topbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   font-weight: 600;
+}
+
+.topbar-title svg {
+  color: var(--color-text-muted);
 }
 
 .content {

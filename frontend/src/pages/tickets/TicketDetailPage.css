@@ -1,0 +1,95 @@
+.ticket-detail-back {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ticket-detail-back:hover {
+  text-decoration: underline;
+}
+
+.ticket-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+
+/* Long titles wrap instead of pushing the badge out of the card. */
+.ticket-detail-header h1 {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+
+.ticket-detail-header .status-badge {
+  margin-top: 6px;
+}
+
+.ticket-detail-meta {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.ticket-detail-meta svg {
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+.ticket-detail-description {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.ticket-detail-description h2,
+.ticket-detail-status label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--color-text-muted);
+}
+
+/* Keep the line breaks the tenant typed. */
+.ticket-detail-description p {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ticket-detail-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.ticket-detail-status label {
+  flex-basis: 100%;
+}
+
+.ticket-detail-status select {
+  min-height: var(--min-touch);
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.ticket-detail-error {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--status-open-bg);
+  color: var(--status-open-text);
+  font-size: 14px;
+}

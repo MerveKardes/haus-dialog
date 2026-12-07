@@ -16,7 +16,31 @@
     "filter": "Nach Status filtern",
     "all": "Alle",
     "empty": "Keine Meldungen gefunden.",
-    "reportedOn": "gemeldet am {{date}}"
+    "reportedOn": "gemeldet am {{date}}",
+    "new": "Schaden melden"
+  },
+  "ticketForm": {
+    "title": "Schaden melden",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "z. B. Fenster im Bad schließt nicht",
+    "descriptionLabel": "Beschreibung",
+    "categoryLabel": "Kategorie",
+    "locationLabel": "Ort",
+    "choose": "Bitte auswählen",
+    "submit": "Meldung senden",
+    "submitting": "Wird gesendet...",
+    "sent": "Meldung gesendet",
+    "cancel": "Abbrechen"
+  },
+  "ticketDetail": {
+    "back": "← Zurück zu den Meldungen",
+    "notFound": "Diese Meldung wurde nicht gefunden.",
+    "description": "Beschreibung",
+    "statusLabel": "Status ändern",
+    "save": "Status speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Status gespeichert",
+    "updatedOn": "zuletzt geändert am {{date}}"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -29,6 +53,7 @@
   },
   "common": {
     "loading": "Wird geladen...",
+    "notifications": "Benachrichtigungen",
     "error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
   },
   "ticketCategory": {
