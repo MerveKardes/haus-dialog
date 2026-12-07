@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ChevronRight, MapPin, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getTickets } from '../../api/tickets'
 import StatusBadge from '../../components/StatusBadge'
@@ -48,7 +49,13 @@ function TicketListPage() {
 
   return (
     <section className="card">
-      <h1>{t('tickets.title')}</h1>
+      <div className="ticket-list-header">
+        <h1>{t('tickets.title')}</h1>
+        <Link to="/meldungen/neu" className="button">
+          <Plus size={18} aria-hidden="true" />
+          {t('tickets.new')}
+        </Link>
+      </div>
 
       <div className="ticket-filter">
         <label htmlFor="status-filter">{t('tickets.filter')}</label>
@@ -83,24 +90,27 @@ function TicketListPage() {
         <div className="ticket-list">
           {tickets.map((ticket) => (
             <article key={ticket.id} className="ticket-item">
-              <div className="ticket-item-header">
+              <div className="ticket-item-body">
                 <h2>
                   <Link to={`/meldungen/${ticket.id}`}>{ticket.title}</Link>
                 </h2>
-                <StatusBadge status={ticket.status} />
+
+                <p className="ticket-item-meta">
+                  <MapPin size={14} aria-hidden="true" />
+                  {t(`ticketLocation.${ticket.location}`)}
+                  {' · '}
+                  {t(`ticketCategory.${ticket.category}`)}
+                  {' · '}
+                  {t('tickets.reportedOn', {
+                    date: formatDate(ticket.createdAt, i18n.resolvedLanguage ?? 'de'),
+                  })}
+                </p>
+
+                <p className="ticket-item-description">{ticket.description}</p>
               </div>
 
-              <p className="ticket-item-meta">
-                {t(`ticketLocation.${ticket.location}`)}
-                {' · '}
-                {t(`ticketCategory.${ticket.category}`)}
-                {' · '}
-                {t('tickets.reportedOn', {
-                  date: formatDate(ticket.createdAt, i18n.resolvedLanguage ?? 'de'),
-                })}
-              </p>
-
-              <p className="ticket-item-description">{ticket.description}</p>
+              <StatusBadge status={ticket.status} />
+              <ChevronRight className="ticket-item-chevron" size={20} aria-hidden="true" />
             </article>
           ))}
         </div>

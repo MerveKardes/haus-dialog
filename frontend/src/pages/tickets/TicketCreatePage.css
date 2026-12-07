@@ -1,0 +1,58 @@
+.ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 560px;
+  margin-top: 16px;
+}
+
+.ticket-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ticket-form-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ticket-form-field input,
+.ticket-form-field select,
+.ticket-form-field textarea {
+  width: 100%;
+  min-height: var(--min-touch);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.ticket-form-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.ticket-form-field input:focus,
+.ticket-form-field select:focus,
+.ticket-form-field textarea:focus {
+  outline: 2px solid var(--color-accent-tint);
+  border-color: var(--color-accent);
+}
+
+.ticket-form-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--status-open-bg);
+  color: var(--status-open-text);
+  font-size: 14px;
+}
+
+/* Buttons side by side; on narrow phones they wrap. */
+.ticket-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

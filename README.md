@@ -117,6 +117,8 @@ Real credentials are never committed. Set them as environment variables on the h
 
 ## Project status
 
+All tickets (user stories and tasks, e.g. `SCRUM-18`) are tracked in Jira: [HausDialog board](https://mmervekardess.atlassian.net/browse/SCRUM). Commit messages start with the ticket key, so every change can be traced back to its ticket.
+
 Work is planned in five weekly sprints:
 
 1. Setup and ticket MVP
