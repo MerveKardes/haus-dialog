@@ -34,6 +34,7 @@ Capstone project of a full-stack Weiterbildung.
 ```
 haus-dialog/
 ├── compose.yaml local PostgreSQL for development
+├── Dockerfile   one image: React build + Spring Boot (see Docker)
 ├── backend/     Spring Boot app (Maven, with Maven Wrapper)
 ├── frontend/    Vite + React + TypeScript
 └── docs/
@@ -112,8 +113,45 @@ npm run lint
 | `DB_URL` | JDBC URL of the PostgreSQL database | `jdbc:postgresql://localhost:5432/hausdialog` |
 | `DB_USER` | database user | `hausdialog` |
 | `DB_PASSWORD` | database password | `hausdialog` |
+| `PORT` | HTTP port (set by Render) | `8080` |
 
 Real credentials are never committed. Set them as environment variables on the hosting platform or in your IntelliJ run configuration.
+
+`DB_URL` must be a **JDBC** URL. Hosting providers often show a URL like `postgresql://user:password@host/db`; rewrite it as `jdbc:postgresql://host/db?sslmode=require` and put the user and password into `DB_USER` and `DB_PASSWORD`.
+
+## Docker
+
+The `Dockerfile` in the root builds one image: it builds the React app, copies it into Spring Boot's `static/` folder, builds the jar and runs it on a slim Java runtime with the `prod` profile. Spring Boot serves the frontend; every path that is not a file and not `/api` returns `index.html`, so React routes like `/meldungen/5` also work on reload.
+
+```bash
+docker build -t hausdialog .
+docker run --rm -p 8080:8080 \
+  -e DB_URL=jdbc:postgresql://host.docker.internal:5432/hausdialog \
+  -e DB_USER=hausdialog -e DB_PASSWORD=hausdialog \
+  hausdialog
+```
+
+This runs the image against the local Compose database; the app is then on http://localhost:8080. The tests are not run inside the image build (they need Docker for Testcontainers); GitHub Actions runs them.
+
+## Deployment (Render)
+
+Live app: _URL follows after the first deployment_
+
+Every push to `main` (also a merged pull request) runs the workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+
+1. **Run backend tests:** `./mvnw verify`; if a test fails, nothing is deployed.
+2. **Build and push Docker image:** builds the image from the `Dockerfile` and pushes it to Docker Hub as `<user>/haus-dialog:latest` and `<user>/haus-dialog:<commit>`.
+3. **Deploy on Render:** calls the Render deploy hook; Render pulls the new `latest` image and restarts the app.
+
+### One-time setup
+
+1. **Docker Hub:** create an account and an access token (*Account settings → Personal access tokens*, permission *Read & Write*).
+2. **GitHub secrets** (*Settings → Secrets and variables → Actions*): `DOCKER_HUB_USERNAME`, `DOCKER_HUB_TOKEN`. After the next push to `main` the image is on Docker Hub.
+3. **Database:** create a hosted PostgreSQL database and note host, database name, user and password.
+4. **Render:** *New → Web Service → Existing Image*, image `<user>/haus-dialog:latest`, region Frankfurt, plan Free. Add the environment variables `DB_URL`, `DB_USER` and `DB_PASSWORD` (see above); Render sets `PORT` itself.
+5. **Deploy hook:** copy the URL from *Render → Settings → Deploy Hook* into the GitHub secret `RENDER_DEPLOY_HOOK`. Until this secret exists, the workflow only pushes the image and skips the deployment.
+
+On the free plan the service sleeps after some idle time, so the first request can take up to a minute.
 
 ## Project status
 
