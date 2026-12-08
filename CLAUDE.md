@@ -215,11 +215,11 @@ Routes (German URLs):
 - [x] IntelliJ project `haus-dialog` with `backend/` (Spring Initializr) and `frontend/` (Vite, React, TypeScript, ESLint) modules
 - [x] Check `pom.xml`: Spring Web, Spring Data JPA, PostgreSQL Driver, Validation, Lombok; add what is missing. No Spring Security yet
 - [x] `docs/` folder, README
-- [ ] PostgreSQL via Docker Compose, `dev`/`prod` profiles, Testcontainers for tests
-- [ ] `Ticket` entity, DTOs, 4 MVP endpoints, `GlobalExceptionHandler`, tests
-- [ ] React: ticket list with status filter, create form, detail page with status change
-- [ ] i18n setup (`react-i18next`, de/en, header switch) so every text goes through it from the start
-- [ ] GitHub Actions + SonarQube (coverage visible from day one), Docker, first deployment
+- [x] PostgreSQL via Docker Compose, `dev`/`prod` profiles, Testcontainers for tests
+- [x] `Ticket` entity, DTOs, 4 MVP endpoints, `GlobalExceptionHandler`, tests
+- [x] React: ticket list with status filter, create form, detail page with status change
+- [x] i18n setup (`react-i18next`, de/en, header switch) so every text goes through it from the start
+- [x] GitHub Actions + SonarQube (coverage visible from day one), Docker, first deployment
 
 ### Week 2 – Structure and login
 - [ ] `Building`, `Apartment`, `AppUser` with relations; `Role` and `Trade` enums

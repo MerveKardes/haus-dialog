@@ -135,7 +135,7 @@ This runs the image against the local Compose database; the app is then on http:
 
 ## Deployment (Render)
 
-Live app: _URL follows after the first deployment_
+Live app: https://haus-dialog-latest.onrender.com (database: Neon PostgreSQL, Frankfurt)
 
 Every push to `main` (also a merged pull request) runs the workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
