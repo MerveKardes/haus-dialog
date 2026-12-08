@@ -77,6 +77,26 @@ cd backend
 
 The API runs on http://localhost:8080. Without further settings the `dev` profile is active and connects to the Compose database; Hibernate creates the tables from the entities.
 
+### Demo data (dev only)
+
+On the first start in the `dev` profile, the app fills the empty database with the demo complex "Wohnanlage Lindenhof": 22 buildings (Haus 1–22) with 12 apartments each, about 240 tenants (every tenth apartment is empty), 2 managers and 5 craftsmen. It only runs while there are no users, so restarting adds nothing; `docker compose down -v` starts over with an empty database. The demo data never runs in `prod`.
+
+Demo accounts (all with the password `lindenhof`; login follows in Week 2):
+
+| Role | E-mail | Details |
+| --- | --- | --- |
+| Tenant | `ayse.demir@lindenhof.example` | Haus 7, Whg. 3B |
+| Tenant | `jonas.becker@lindenhof.example` | Haus 12, Whg. 2A |
+| Manager | `sabine.weber@lindenhof.example` | Hausverwaltung |
+| Manager | `thomas.krueger@lindenhof.example` | Hausverwaltung |
+| Craftsman | `max.schmidt@glaserei-schmidt.example` | Glaserei Schmidt (glazier) |
+| Craftsman | `emre.yilmaz@sanitaer-yilmaz.example` | Sanitär Yılmaz (plumber) |
+| Craftsman | `lena.wagner@elektro-wagner.example` | Elektro Wagner (electrician) |
+| Craftsman | `pavel.novak@heizung-novak.example` | Heizungsbau Novák (heating) |
+| Craftsman | `juergen.berger@hausmeister-berger.example` | Hausmeisterservice Berger (caretaker) |
+
+The other tenants follow the pattern `mieter.h<house>.<apartment>@lindenhof.example`, e.g. `mieter.h1.1a@lindenhof.example`. Passwords are stored as BCrypt hashes; the demo password can be changed with the `DEMO_PASSWORD` environment variable.
+
 ### Frontend
 
 ```bash
@@ -114,6 +134,7 @@ npm run lint
 | `DB_USER` | database user | `hausdialog` |
 | `DB_PASSWORD` | database password | `hausdialog` |
 | `PORT` | HTTP port (set by Render) | `8080` |
+| `DEMO_PASSWORD` | password of all demo accounts (`dev` only) | `lindenhof` |
 
 Real credentials are never committed. Set them as environment variables on the hosting platform or in your IntelliJ run configuration.
 
