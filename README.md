@@ -77,11 +77,11 @@ cd backend
 
 The API runs on http://localhost:8080. Without further settings the `dev` profile is active and connects to the Compose database; Hibernate creates the tables from the entities.
 
-### Demo data (dev only)
+### Demo data
 
-On the first start in the `dev` profile, the app fills the empty database with the demo complex "Wohnanlage Lindenhof": 22 buildings (Haus 1–22) with 12 apartments each, about 240 tenants (every tenth apartment is empty), 2 managers and 5 craftsmen. It only runs while there are no users, so restarting adds nothing; `docker compose down -v` starts over with an empty database. The demo data never runs in `prod`.
+On the first start in the `dev` profile, the app fills the empty database with the demo complex "Wohnanlage Lindenhof": 22 buildings (Haus 1–22) with 12 apartments each, about 240 tenants (every tenth apartment is empty), 2 managers and 5 craftsmen. It only runs while there are no users, so restarting adds nothing; `docker compose down -v` starts over with an empty database. In `prod` it is off unless `SEED_DEMO_DATA=true` is set (see below).
 
-Demo accounts (all with the password `lindenhof`):
+Demo accounts (locally all with the password `lindenhof`; on the live app with the `DEMO_PASSWORD` set there):
 
 | Role | E-mail | Details |
 | --- | --- | --- |
@@ -157,7 +157,8 @@ Because the session lives in a cookie, the browser would also send it with a req
 | `DB_USER` | database user | `hausdialog` |
 | `DB_PASSWORD` | database password | `hausdialog` |
 | `PORT` | HTTP port (set by Render) | `8080` |
-| `DEMO_PASSWORD` | password of all demo accounts (`dev` only) | `lindenhof` |
+| `SEED_DEMO_DATA` | `prod` only: `true` fills an empty database with the demo data | always on in `dev` |
+| `DEMO_PASSWORD` | password of all demo accounts; in `prod` required when `SEED_DEMO_DATA=true` | `lindenhof` |
 
 Real credentials are never committed. Set them as environment variables on the hosting platform or in your IntelliJ run configuration.
 
@@ -192,7 +193,7 @@ Every push to `main` (also a merged pull request) runs the workflow [`.github/wo
 1. **Docker Hub:** create an account and an access token (*Account settings → Personal access tokens*, permission *Read & Write*).
 2. **GitHub secrets** (*Settings → Secrets and variables → Actions*): `DOCKER_HUB_USERNAME`, `DOCKER_HUB_TOKEN`. After the next push to `main` the image is on Docker Hub.
 3. **Database:** create a hosted PostgreSQL database and note host, database name, user and password.
-4. **Render:** *New → Web Service → Existing Image*, image `<user>/haus-dialog:latest`, region Frankfurt, plan Free. Add the environment variables `DB_URL`, `DB_USER` and `DB_PASSWORD` (see above); Render sets `PORT` itself.
+4. **Render:** *New → Web Service → Existing Image*, image `<user>/haus-dialog:latest`, region Frankfurt, plan Free. Add the environment variables `DB_URL`, `DB_USER` and `DB_PASSWORD` (see above); Render sets `PORT` itself. For the demo accounts also add `SEED_DEMO_DATA=true` and `DEMO_PASSWORD` (a password of its own, not the local `lindenhof`, because the live app is public).
 5. **Deploy hook:** copy the URL from *Render → Settings → Deploy Hook* into the GitHub secret `RENDER_DEPLOY_HOOK`. Until this secret exists, the workflow only pushes the image and skips the deployment.
 
 On the free plan the service sleeps after some idle time, so the first request can take up to a minute.
