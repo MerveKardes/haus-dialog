@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
@@ -60,13 +61,17 @@ class SpaForwardingIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    // The frontend tests above run without login: static files are public.
+
     @Test
+    @WithMockUser
     void unknownApiPath_returns404InsteadOfIndexHtml() throws Exception {
         mockMvc.perform(get("/api/does-not-exist"))
                 .andExpect(status().isNotFound());
     }
 
     @Test
+    @WithMockUser
     void apiEndpoint_stillReturnsJson() throws Exception {
         mockMvc.perform(get("/api/tickets"))
                 .andExpect(status().isOk())

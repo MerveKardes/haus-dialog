@@ -2,6 +2,7 @@ package de.mervekardes.backend.common.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -17,6 +18,13 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFound(NotFoundException ex) {
         return new ErrorResponse(ex.getCode(), ex.getMessage());
+    }
+
+    // Thrown by the AuthenticationManager in AuthController (wrong e-mail or password)
+    @ExceptionHandler(AuthenticationException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponse handleInvalidCredentials() {
+        return new ErrorResponse("INVALID_CREDENTIALS", "E-mail or password is wrong");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

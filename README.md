@@ -81,7 +81,7 @@ The API runs on http://localhost:8080. Without further settings the `dev` profil
 
 On the first start in the `dev` profile, the app fills the empty database with the demo complex "Wohnanlage Lindenhof": 22 buildings (Haus 1–22) with 12 apartments each, about 240 tenants (every tenth apartment is empty), 2 managers and 5 craftsmen. It only runs while there are no users, so restarting adds nothing; `docker compose down -v` starts over with an empty database. The demo data never runs in `prod`.
 
-Demo accounts (all with the password `lindenhof`; login follows in Week 2):
+Demo accounts (all with the password `lindenhof`):
 
 | Role | E-mail | Details |
 | --- | --- | --- |
@@ -120,6 +120,29 @@ The backend tests need a running Docker: Testcontainers starts a temporary Postg
 cd frontend
 npm run lint
 ```
+
+## Security
+
+Login is session-based (Spring Security): the React app and the API run on the same origin, so the browser's session cookie is the simplest safe choice; no token has to be stored in JavaScript.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/auth/login` | JSON `{ "email", "password" }`; returns the current user and starts the session (`JSESSIONID` cookie). Wrong e-mail or password → 401 `INVALID_CREDENTIALS` (the same answer for both, so nobody can find out which e-mails exist). |
+| `POST /api/auth/logout` | ends the session → 204 |
+| `GET /api/auth/me` | the logged-in user: id, name, role and apartment/building (tenant) or company/trade (craftsman) |
+
+- Every other `/api/**` request needs a login: without one the answer is 401 with an `ErrorResponse` (code `UNAUTHORIZED`), never a redirect to a login page. The frontend files are public.
+- Passwords are stored as BCrypt hashes. After login the session id changes (protection against session fixation).
+
+### CSRF
+
+Because the session lives in a cookie, the browser would also send it with a request that a foreign website triggers (cross-site request forgery). CSRF protection therefore stays **on**, as a cookie token for the single-page app (`csrf.spa()`):
+
+1. The backend sends a random token in the `XSRF-TOKEN` cookie (readable by JavaScript).
+2. For every `POST`, `PUT`, `PATCH` and `DELETE` the frontend sends the same value in the `X-XSRF-TOKEN` header. Axios does this automatically for same-origin requests.
+3. A foreign website can make the browser send the cookie, but it cannot read it, so it cannot set the header → 403.
+
+`GET` requests need no token. Disabling CSRF would only be safe without cookie-based login (e.g. a token in the `Authorization` header).
 
 ## Profiles and environment variables
 
