@@ -7,6 +7,26 @@
   "language": {
     "label": "Sprache"
   },
+  "auth": {
+    "title": "Anmelden",
+    "subtitle": "Wohnanlage Lindenhof",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "submitting": "Wird angemeldet...",
+    "logout": "Abmelden"
+  },
+  "user": {
+    "apartment": "{{building}} · Whg. {{apartment}}"
+  },
+  "role": {
+    "TENANT": "Mieter",
+    "MANAGER": "Hausverwaltung",
+    "CRAFTSMAN": "Handwerker"
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "E-Mail oder Passwort ist falsch."
+  },
   "dashboard": {
     "title": "Übersicht",
     "welcome": "Willkommen bei HausDialog."

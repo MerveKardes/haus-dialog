@@ -178,6 +178,34 @@ class AuthControllerIntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    // GET /api/auth/csrf
+
+    @Test
+    void csrf_withoutLogin_returns204AndSetsCsrfCookie() throws Exception {
+        mockMvc.perform(get("/api/auth/csrf"))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().exists("XSRF-TOKEN"));
+    }
+
+    @Test
+    void loginAfterLogout_worksWithFreshCsrfToken() throws Exception {
+        MockHttpSession session = loginAndGetSession(TENANT);
+        mockMvc.perform(post("/api/auth/logout").session(session).with(csrfCookieAndHeader()))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().maxAge("XSRF-TOKEN", 0));
+
+        Cookie freshCookie = mockMvc.perform(get("/api/auth/csrf"))
+                .andReturn().getResponse().getCookie("XSRF-TOKEN");
+        assertThat(freshCookie).isNotNull();
+
+        mockMvc.perform(post("/api/auth/login")
+                        .cookie(freshCookie)
+                        .header("X-XSRF-TOKEN", freshCookie.getValue())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody(TENANT, demoPassword)))
+                .andExpect(status().isOk());
+    }
+
     // Security rules (SecurityConfig)
 
     @Test

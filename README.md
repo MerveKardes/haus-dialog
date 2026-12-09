@@ -130,6 +130,7 @@ Login is session-based (Spring Security): the React app and the API run on the s
 | `POST /api/auth/login` | JSON `{ "email", "password" }`; returns the current user and starts the session (`JSESSIONID` cookie). Wrong e-mail or password → 401 `INVALID_CREDENTIALS` (the same answer for both, so nobody can find out which e-mails exist). |
 | `POST /api/auth/logout` | ends the session → 204 |
 | `GET /api/auth/me` | the logged-in user: id, name, role and apartment/building (tenant) or company/trade (craftsman) |
+| `GET /api/auth/csrf` | only sets a fresh `XSRF-TOKEN` cookie (→ 204); the login page calls it first, because a logout deletes the cookie |
 
 - Every other `/api/**` request needs a login: without one the answer is 401 with an `ErrorResponse` (code `UNAUTHORIZED`), never a redirect to a login page. The frontend files are public.
 - Passwords are stored as BCrypt hashes. After login the session id changes (protection against session fixation).

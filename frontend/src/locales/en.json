@@ -7,6 +7,26 @@
   "language": {
     "label": "Language"
   },
+  "auth": {
+    "title": "Log in",
+    "subtitle": "Wohnanlage Lindenhof",
+    "email": "E-mail",
+    "password": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in...",
+    "logout": "Log out"
+  },
+  "user": {
+    "apartment": "{{building}} · Apt. {{apartment}}"
+  },
+  "role": {
+    "TENANT": "Tenant",
+    "MANAGER": "Property management",
+    "CRAFTSMAN": "Craftsman"
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "E-mail or password is wrong."
+  },
   "dashboard": {
     "title": "Overview",
     "welcome": "Welcome to HausDialog."

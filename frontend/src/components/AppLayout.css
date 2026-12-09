@@ -85,6 +85,67 @@
   color: var(--color-text-muted);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Phones: avatar and logout icon only. */
+.user-text,
+.logout-label {
+  display: none;
+}
+
+.user-text {
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.user-detail {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.logout-button {
+  padding: 0 12px;
+}
+
+@media (min-width: 600px) {
+  .user-text {
+    display: flex;
+  }
+
+  .logout-label {
+    display: inline;
+  }
+}
+
 .content {
   width: 100%;
   max-width: 1160px;

@@ -5,9 +5,9 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import LanguageSwitch from './LanguageSwitch'
 import Logo from './Logo'
+import UserMenu from './UserMenu'
 import './AppLayout.css'
 
-// Sonner reads these CSS variables; success toasts use the "Erledigt" colors.
 const TOASTER_STYLE = {
   '--success-bg': 'var(--status-done-bg)',
   '--success-border': 'var(--status-done-bg)',
@@ -43,14 +43,16 @@ function AppLayout() {
             <House size={16} aria-hidden="true" />
             Wohnanlage Lindenhof
           </span>
-          <LanguageSwitch />
+          <div className="topbar-actions">
+            <LanguageSwitch />
+            <UserMenu />
+          </div>
         </header>
         <main className="content">
           <Outlet />
         </main>
       </div>
 
-      {/* On phones Sonner shows the toast full width at the top. */}
       <Toaster
         position="top-right"
         richColors
