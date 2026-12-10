@@ -8,9 +8,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static de.mervekardes.backend.security.CsrfTestSupport.csrfCookieAndHeader;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -20,6 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
+// Logged in as any user; role and ownership rules follow in SCRUM-25 and SCRUM-26.
+@WithMockUser
 class TicketControllerIntegrationTest {
 
     @Autowired
@@ -46,7 +50,7 @@ class TicketControllerIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/tickets").with(csrfCookieAndHeader()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.title").value("Fenster kaputt"))
@@ -69,7 +73,7 @@ class TicketControllerIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/tickets").with(csrfCookieAndHeader()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.message").value("title: must not be blank"));
@@ -88,7 +92,7 @@ class TicketControllerIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(post("/api/tickets").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/tickets").with(csrfCookieAndHeader()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
     }
@@ -151,7 +155,7 @@ class TicketControllerIntegrationTest {
     void updateStatus_changesStatus() throws Exception {
         Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
 
-        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "status": "IN_PROGRESS" }
@@ -166,7 +170,7 @@ class TicketControllerIntegrationTest {
 
     @Test
     void updateStatus_withUnknownId_returns404() throws Exception {
-        mockMvc.perform(patch("/api/tickets/{id}/status", 999999)
+        mockMvc.perform(patch("/api/tickets/{id}/status", 999999).with(csrfCookieAndHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "status": "DONE" }
@@ -179,7 +183,7 @@ class TicketControllerIntegrationTest {
     void updateStatus_withoutStatus_returns400ValidationFailed() throws Exception {
         Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
 
-        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())

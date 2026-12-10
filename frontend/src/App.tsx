@@ -1,6 +1,10 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
+import ProtectedRoute from './components/ProtectedRoute'
+import AuthProvider from './context/AuthProvider'
+import ComingSoonPage from './pages/ComingSoonPage'
 import DashboardPage from './pages/DashboardPage'
+import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import TicketListPage from './pages/tickets/TicketListPage'
 import TicketCreatePage from './pages/tickets/TicketCreatePage'
@@ -8,17 +12,43 @@ import TicketDetailPage from './pages/tickets/TicketDetailPage'
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="meldungen" element={<TicketListPage />} />
-          <Route path="meldungen/neu" element={<TicketCreatePage />} />
-          <Route path="meldungen/:id" element={<TicketDetailPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="login" element={<LoginPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppLayout />}>
+              <Route index element={<DashboardPage />} />
+
+              <Route element={<ProtectedRoute roles={['TENANT', 'MANAGER']} />}>
+                <Route path="meldungen" element={<TicketListPage />} />
+                <Route path="meldungen/:id" element={<TicketDetailPage />} />
+                <Route path="aushang" element={<ComingSoonPage title="nav.board" />} />
+                <Route path="hinweise" element={<ComingSoonPage title="nav.neighborhood" />} />
+              </Route>
+
+              <Route element={<ProtectedRoute roles={['TENANT']} />}>
+                <Route path="meldungen/neu" element={<TicketCreatePage />} />
+                <Route path="mietkonto" element={<ComingSoonPage title="nav.rentAccount" />} />
+              </Route>
+
+              <Route element={<ProtectedRoute roles={['MANAGER']} />}>
+                <Route path="verwaltung/handwerker" element={<ComingSoonPage title="nav.craftsmen" />} />
+                <Route path="verwaltung/zahlungen" element={<ComingSoonPage title="nav.payments" />} />
+                <Route path="verwaltung/haeuser" element={<ComingSoonPage title="nav.buildings" />} />
+              </Route>
+
+              <Route element={<ProtectedRoute roles={['CRAFTSMAN']} />}>
+                <Route path="auftraege" element={<ComingSoonPage title="nav.openJobs" />} />
+                <Route path="auftraege/erledigt" element={<ComingSoonPage title="nav.doneJobs" />} />
+              </Route>
+
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 

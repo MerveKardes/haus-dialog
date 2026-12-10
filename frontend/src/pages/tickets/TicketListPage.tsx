@@ -4,12 +4,14 @@ import { ChevronRight, MapPin, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getTickets } from '../../api/tickets'
 import StatusBadge from '../../components/StatusBadge'
+import { useAuth } from '../../context/useAuth'
 import { TICKET_STATUSES, type Ticket, type TicketStatus } from '../../types/ticket'
 import { formatDate } from '../../utils/format'
 import './TicketListPage.css'
 
 function TicketListPage() {
   const { t, i18n } = useTranslation()
+  const { role } = useAuth()
 
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [status, setStatus] = useState<TicketStatus | undefined>(undefined)
@@ -51,10 +53,12 @@ function TicketListPage() {
     <section className="card">
       <div className="ticket-list-header">
         <h1>{t('tickets.title')}</h1>
-        <Link to="/meldungen/neu" className="button">
-          <Plus size={18} aria-hidden="true" />
-          {t('tickets.new')}
-        </Link>
+        {role === 'TENANT' && (
+          <Link to="/meldungen/neu" className="button">
+            <Plus size={18} aria-hidden="true" />
+            {t('tickets.new')}
+          </Link>
+        )}
       </div>
 
       <div className="ticket-filter">

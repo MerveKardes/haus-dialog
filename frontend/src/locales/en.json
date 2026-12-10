@@ -2,10 +2,68 @@
   "nav": {
     "label": "Main navigation",
     "dashboard": "Overview",
-    "tickets": "Requests"
+    "tickets": "Requests",
+    "myTickets": "My requests",
+    "board": "Notice board",
+    "announcements": "Notices",
+    "neighborhood": "Neighborhood",
+    "rentAccount": "Rent account",
+    "craftsmen": "Craftsmen",
+    "payments": "Payments",
+    "buildings": "Buildings and residents",
+    "openJobs": "Open jobs",
+    "doneJobs": "Completed jobs",
+    "openCount": "{{count}} open"
+  },
+  "navGroup": {
+    "home": "My home",
+    "community": "Community",
+    "account": "Account",
+    "operations": "Operations",
+    "communication": "Communication",
+    "finance": "Finance",
+    "property": "Property",
+    "jobs": "Jobs"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb",
+    "management": "Management",
+    "new": "New",
+    "number": "No. {{id}}"
   },
   "language": {
     "label": "Language"
+  },
+  "auth": {
+    "title": "Log in",
+    "subtitle": "Wohnanlage Lindenhof",
+    "email": "E-mail",
+    "password": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in...",
+    "logout": "Log out"
+  },
+  "user": {
+    "apartment": "{{building}} · Apt. {{apartment}}"
+  },
+  "role": {
+    "TENANT": "Tenant",
+    "MANAGER": "Property management",
+    "CRAFTSMAN": "Craftsman"
+  },
+  "place": {
+    "allBuildings": "All buildings"
+  },
+  "trade": {
+    "GLAZIER": "Glazier",
+    "PLUMBER": "Plumber",
+    "ELECTRICIAN": "Electrician",
+    "HEATING": "Heating",
+    "CARETAKER": "Caretaker",
+    "OTHER": "Other"
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "E-mail or password is wrong."
   },
   "dashboard": {
     "title": "Overview",
@@ -73,5 +131,8 @@
     "STAIRWELL": "Stairwell",
     "ENTRANCE": "Entrance",
     "BASEMENT": "Basement"
+  },
+  "comingSoon": {
+    "text": "This area follows in one of the next weeks."
   }
 }

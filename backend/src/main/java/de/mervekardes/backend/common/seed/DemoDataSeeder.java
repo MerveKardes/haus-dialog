@@ -11,7 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,11 +24,12 @@ import java.util.Map;
 /**
  * Fills an empty local database with the demo complex "Wohnanlage Lindenhof":
  * 22 buildings with 12 apartments each, tenants, managers and craftsmen.
- * Runs only in the {@code dev} profile and only while there are no users, so a restart adds nothing.
+ * Runs only if {@code app.seed.enabled} is true (always in {@code dev}, in {@code prod} with
+ * {@code SEED_DEMO_DATA=true}) and only while there are no users, so a restart adds nothing.
  */
 @Slf4j
 @Component
-@Profile("dev")
+@ConditionalOnBooleanProperty("app.seed.enabled")
 public class DemoDataSeeder implements ApplicationRunner {
 
     static final int BUILDING_COUNT = 22;

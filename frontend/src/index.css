@@ -81,6 +81,13 @@ textarea {
   color: var(--color-text-muted);
 }
 
+.page-loading {
+  margin: 0;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
 /* Shared button look, also usable on links: <Link className="button"> */
 .button {
   display: inline-flex;
