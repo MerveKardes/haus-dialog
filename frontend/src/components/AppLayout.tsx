@@ -1,10 +1,12 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ClipboardList, House, LayoutDashboard } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import { Toaster } from 'sonner'
+import Breadcrumb from './Breadcrumb'
 import LanguageSwitch from './LanguageSwitch'
 import Logo from './Logo'
+import NavBar from './NavBar'
+import PlaceCard from './PlaceCard'
 import UserMenu from './UserMenu'
 import './AppLayout.css'
 
@@ -22,27 +24,16 @@ function AppLayout() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <NavLink to="/" className="sidebar-brand">
+        <Link to="/" className="sidebar-brand">
           <Logo />
-        </NavLink>
-        <nav className="sidebar-nav" aria-label={t('nav.label')}>
-          <NavLink to="/" end className="nav-link">
-            <LayoutDashboard size={18} aria-hidden="true" />
-            {t('nav.dashboard')}
-          </NavLink>
-          <NavLink to="/meldungen" className="nav-link">
-            <ClipboardList size={18} aria-hidden="true" />
-            {t('nav.tickets')}
-          </NavLink>
-        </nav>
+        </Link>
+        <PlaceCard />
+        <NavBar />
       </aside>
 
       <div className="app-main">
         <header className="topbar">
-          <span className="topbar-title">
-            <House size={16} aria-hidden="true" />
-            Wohnanlage Lindenhof
-          </span>
+          <Breadcrumb />
           <div className="topbar-actions">
             <LanguageSwitch />
             <UserMenu />

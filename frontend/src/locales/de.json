@@ -2,7 +2,34 @@
   "nav": {
     "label": "Hauptnavigation",
     "dashboard": "Übersicht",
-    "tickets": "Meldungen"
+    "tickets": "Meldungen",
+    "myTickets": "Meine Meldungen",
+    "board": "Schwarzes Brett",
+    "announcements": "Aushänge",
+    "neighborhood": "Nachbarschaft",
+    "rentAccount": "Mietkonto",
+    "craftsmen": "Handwerker",
+    "payments": "Zahlungen",
+    "buildings": "Häuser und Bewohner",
+    "openJobs": "Offene Aufträge",
+    "doneJobs": "Erledigte Aufträge",
+    "openCount": "{{count}} offen"
+  },
+  "navGroup": {
+    "home": "Mein Zuhause",
+    "community": "Gemeinschaft",
+    "account": "Konto",
+    "operations": "Betrieb",
+    "communication": "Kommunikation",
+    "finance": "Finanzen",
+    "property": "Objekt",
+    "jobs": "Aufträge"
+  },
+  "breadcrumb": {
+    "label": "Brotkrumen",
+    "management": "Verwaltung",
+    "new": "Neu",
+    "number": "Nr. {{id}}"
   },
   "language": {
     "label": "Sprache"
@@ -23,6 +50,17 @@
     "TENANT": "Mieter",
     "MANAGER": "Hausverwaltung",
     "CRAFTSMAN": "Handwerker"
+  },
+  "place": {
+    "allBuildings": "Alle Häuser"
+  },
+  "trade": {
+    "GLAZIER": "Glaser",
+    "PLUMBER": "Sanitär",
+    "ELECTRICIAN": "Elektriker",
+    "HEATING": "Heizung",
+    "CARETAKER": "Hausmeister",
+    "OTHER": "Sonstiges"
   },
   "errors": {
     "INVALID_CREDENTIALS": "E-Mail oder Passwort ist falsch."
@@ -93,5 +131,8 @@
     "STAIRWELL": "Treppenhaus",
     "ENTRANCE": "Eingang",
     "BASEMENT": "Keller"
+  },
+  "comingSoon": {
+    "text": "Dieser Bereich folgt in einer der nächsten Wochen."
   }
 }
