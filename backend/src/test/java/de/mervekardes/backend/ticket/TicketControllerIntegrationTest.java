@@ -5,11 +5,15 @@ import de.mervekardes.backend.user.AppUser;
 import de.mervekardes.backend.user.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -18,6 +22,7 @@ import static de.mervekardes.backend.security.CsrfTestSupport.csrfCookieAndHeade
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -210,6 +215,16 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void getTicket_asManager_returnsAnyTicket() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Fenster kaputt"));
+    }
+
+    @Test
     void getTicket_withUnknownId_returns404() throws Exception {
         mockMvc.perform(get("/api/tickets/{id}", 999999))
                 .andExpect(status().isNotFound())
@@ -263,6 +278,23 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void updateStatus_asAssignedCraftsman_changesStatus() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "DONE" }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DONE"));
+
+        assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getStatus())
+                .isEqualTo(TicketStatus.DONE);
+    }
+
+    @Test
     @WithMockUser(username = OTHER_CRAFTSMAN, roles = "CRAFTSMAN")
     void updateStatus_asUnassignedCraftsman_returns403AndKeepsStatus() throws Exception {
         Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
@@ -277,6 +309,24 @@ class TicketControllerIntegrationTest {
 
         assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getStatus())
                 .isEqualTo(TicketStatus.IN_PROGRESS);
+    }
+
+    // Without login
+
+    @ParameterizedTest(name = "{0} {1} -> 401")
+    @CsvSource(delimiter = '|', textBlock = """
+            GET   | /api/tickets
+            GET   | /api/tickets/1
+            POST  | /api/tickets
+            PATCH | /api/tickets/1/status
+            """)
+    @WithAnonymousUser
+    void ticketEndpoint_withoutLogin_returns401(String method, String url) throws Exception {
+        mockMvc.perform(request(HttpMethod.valueOf(method), url).with(csrfCookieAndHeader()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+
+        assertThat(ticketRepository.count()).isZero();
     }
 
     private Ticket saveTicket(String title, TicketStatus status) {
