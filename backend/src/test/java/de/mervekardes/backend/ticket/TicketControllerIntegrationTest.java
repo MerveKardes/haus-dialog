@@ -1,13 +1,19 @@
 package de.mervekardes.backend.ticket;
 
 import de.mervekardes.backend.TestcontainersConfiguration;
+import de.mervekardes.backend.user.AppUser;
+import de.mervekardes.backend.user.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -16,21 +22,30 @@ import static de.mervekardes.backend.security.CsrfTestSupport.csrfCookieAndHeade
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-// Logged in as any user; role and ownership rules follow in SCRUM-25 and SCRUM-26.
-@WithMockUser
+@WithMockUser(username = TicketControllerIntegrationTest.TENANT, roles = "TENANT")
 class TicketControllerIntegrationTest {
+
+    static final String TENANT = "ayse.demir@lindenhof.example";
+    static final String OTHER_TENANT = "jonas.becker@lindenhof.example";
+    static final String MANAGER = "sabine.weber@lindenhof.example";
+    static final String CRAFTSMAN = "max.schmidt@glaserei-schmidt.example";
+    static final String OTHER_CRAFTSMAN = "emre.yilmaz@sanitaer-yilmaz.example";
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private TicketRepository ticketRepository;
+
+    @Autowired
+    private AppUserRepository appUserRepository;
 
     @BeforeEach
     void cleanDatabase() {
@@ -59,7 +74,10 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.createdAt").isNotEmpty());
 
-        assertThat(ticketRepository.count()).isEqualTo(1);
+        AppUser tenant = user(TENANT);
+        Ticket saved = ticketRepository.findAll().getFirst();
+        assertThat(saved.getCreatedBy().getId()).isEqualTo(tenant.getId());
+        assertThat(saved.getApartment().getId()).isEqualTo(tenant.getApartment().getId());
     }
 
     @Test
@@ -123,6 +141,41 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    void getAllTickets_asTenant_returnsOnlyOwnTickets() throws Exception {
+        saveTicket("Meins", TicketStatus.OPEN);
+        saveTicket("Vom Nachbarn", TicketStatus.OPEN, user(OTHER_TENANT));
+
+        mockMvc.perform(get("/api/tickets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Meins"));
+    }
+
+    @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void getAllTickets_asCraftsman_returnsOnlyAssignedTickets() throws Exception {
+        assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+        assign(saveTicket("Rohr leckt", TicketStatus.IN_PROGRESS), OTHER_CRAFTSMAN);
+        saveTicket("Nicht zugewiesen", TicketStatus.OPEN);
+
+        mockMvc.perform(get("/api/tickets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Fenster kaputt"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void getAllTickets_asManager_returnsAllTickets() throws Exception {
+        saveTicket("Meins", TicketStatus.OPEN);
+        saveTicket("Vom Nachbarn", TicketStatus.OPEN, user(OTHER_TENANT));
+
+        mockMvc.perform(get("/api/tickets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
     void getAllTickets_withUnknownStatus_returns400MalformedRequest() throws Exception {
         mockMvc.perform(get("/api/tickets").param("status", "XYZ"))
                 .andExpect(status().isBadRequest())
@@ -142,6 +195,36 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(username = OTHER_TENANT, roles = "TENANT")
+    void getTicket_ofOtherTenant_returns403TicketAccessDenied() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TICKET_ACCESS_DENIED"));
+    }
+
+    @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void getTicket_asAssignedCraftsman_returnsTicket() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Fenster kaputt"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void getTicket_asManager_returnsAnyTicket() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Fenster kaputt"));
+    }
+
+    @Test
     void getTicket_withUnknownId_returns404() throws Exception {
         mockMvc.perform(get("/api/tickets/{id}", 999999))
                 .andExpect(status().isNotFound())
@@ -152,6 +235,7 @@ class TicketControllerIntegrationTest {
     // PATCH /api/tickets/{id}/status
 
     @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
     void updateStatus_changesStatus() throws Exception {
         Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
 
@@ -169,6 +253,7 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
     void updateStatus_withUnknownId_returns404() throws Exception {
         mockMvc.perform(patch("/api/tickets/{id}/status", 999999).with(csrfCookieAndHeader())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -180,6 +265,7 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
     void updateStatus_withoutStatus_returns400ValidationFailed() throws Exception {
         Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
 
@@ -191,9 +277,76 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").value("status: must not be null"));
     }
 
+    @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void updateStatus_asAssignedCraftsman_changesStatus() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "DONE" }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DONE"));
+
+        assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getStatus())
+                .isEqualTo(TicketStatus.DONE);
+    }
+
+    @Test
+    @WithMockUser(username = OTHER_CRAFTSMAN, roles = "CRAFTSMAN")
+    void updateStatus_asUnassignedCraftsman_returns403AndKeepsStatus() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "DONE" }
+                                """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TICKET_ACCESS_DENIED"));
+
+        assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getStatus())
+                .isEqualTo(TicketStatus.IN_PROGRESS);
+    }
+
+    // Without login
+
+    @ParameterizedTest(name = "{0} {1} -> 401")
+    @CsvSource(delimiter = '|', textBlock = """
+            GET   | /api/tickets
+            GET   | /api/tickets/1
+            POST  | /api/tickets
+            PATCH | /api/tickets/1/status
+            """)
+    @WithAnonymousUser
+    void ticketEndpoint_withoutLogin_returns401(String method, String url) throws Exception {
+        mockMvc.perform(request(HttpMethod.valueOf(method), url).with(csrfCookieAndHeader()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+
+        assertThat(ticketRepository.count()).isZero();
+    }
+
     private Ticket saveTicket(String title, TicketStatus status) {
+        return saveTicket(title, status, user(TENANT));
+    }
+
+    private Ticket saveTicket(String title, TicketStatus status, AppUser author) {
         Ticket ticket = new Ticket(title, "Beschreibung", TicketCategory.OTHER, TicketLocation.GARAGE);
         ticket.setStatus(status);
+        ticket.setCreatedBy(author);
+        ticket.setApartment(author.getApartment());
         return ticketRepository.save(ticket);
+    }
+
+    private Ticket assign(Ticket ticket, String craftsmanEmail) {
+        ticket.setAssignee(user(craftsmanEmail));
+        return ticketRepository.save(ticket);
+    }
+
+    private AppUser user(String email) {
+        return appUserRepository.findByEmail(email).orElseThrow();
     }
 }

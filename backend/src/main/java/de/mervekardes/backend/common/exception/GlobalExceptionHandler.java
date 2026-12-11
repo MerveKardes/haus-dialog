@@ -20,6 +20,12 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(ex.getCode(), ex.getMessage());
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponse handleForbidden(ForbiddenException ex) {
+        return new ErrorResponse(ex.getCode(), ex.getMessage());
+    }
+
     // Thrown by the AuthenticationManager in AuthController (wrong e-mail or password)
     @ExceptionHandler(AuthenticationException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)

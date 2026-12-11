@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,18 +20,20 @@ public class TicketController {
     private final TicketService ticketService;
 
     @GetMapping
-    public List<TicketResponse> getAllTickets(@RequestParam(required = false) TicketStatus status) {
-        return ticketService.getAllTickets(status);
+    public List<TicketResponse> getAllTickets(@RequestParam(required = false) TicketStatus status,
+                                              Authentication authentication) {
+        return ticketService.getAllTickets(authentication.getName(), status);
     }
 
     @GetMapping("/{id}")
-    public TicketResponse getTicket(@PathVariable Long id) {
-        return ticketService.getTicketById(id);
+    public TicketResponse getTicket(@PathVariable Long id, Authentication authentication) {
+        return ticketService.getTicketById(authentication.getName(), id);
     }
 
     @PostMapping
-    public ResponseEntity<TicketResponse> createTicket(@Valid @RequestBody CreateTicketRequest request) {
-        TicketResponse response = ticketService.createTicket(request);
+    public ResponseEntity<TicketResponse> createTicket(@Valid @RequestBody CreateTicketRequest request,
+                                                       Authentication authentication) {
+        TicketResponse response = ticketService.createTicket(authentication.getName(), request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -38,7 +41,8 @@ public class TicketController {
     }
 
     @PatchMapping("/{id}/status")
-    public TicketResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateTicketStatusRequest request) {
-        return ticketService.updateStatus(id, request);
+    public TicketResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateTicketStatusRequest request,
+                                       Authentication authentication) {
+        return ticketService.updateStatus(authentication.getName(), id, request);
     }
 }

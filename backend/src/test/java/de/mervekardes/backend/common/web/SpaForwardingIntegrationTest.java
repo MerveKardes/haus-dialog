@@ -64,14 +64,15 @@ class SpaForwardingIntegrationTest {
     // The frontend tests above run without login: static files are public.
 
     @Test
-    @WithMockUser
-    void unknownApiPath_returns404InsteadOfIndexHtml() throws Exception {
+    @WithMockUser(roles = "MANAGER")
+    void unknownApiPath_returns403JsonInsteadOfIndexHtml() throws Exception {
         mockMvc.perform(get("/api/does-not-exist"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
     }
 
     @Test
-    @WithMockUser
+    @WithMockUser(username = "sabine.weber@lindenhof.example", roles = "MANAGER")
     void apiEndpoint_stillReturnsJson() throws Exception {
         mockMvc.perform(get("/api/tickets"))
                 .andExpect(status().isOk())
