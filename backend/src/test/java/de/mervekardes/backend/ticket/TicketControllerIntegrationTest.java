@@ -22,8 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
-// Logged in as any user; role and ownership rules follow in SCRUM-25 and SCRUM-26.
-@WithMockUser
+@WithMockUser(roles = "TENANT")
 class TicketControllerIntegrationTest {
 
     @Autowired
@@ -152,6 +151,7 @@ class TicketControllerIntegrationTest {
     // PATCH /api/tickets/{id}/status
 
     @Test
+    @WithMockUser(roles = "MANAGER")
     void updateStatus_changesStatus() throws Exception {
         Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
 
@@ -169,6 +169,7 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "MANAGER")
     void updateStatus_withUnknownId_returns404() throws Exception {
         mockMvc.perform(patch("/api/tickets/{id}/status", 999999).with(csrfCookieAndHeader())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -180,6 +181,7 @@ class TicketControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "MANAGER")
     void updateStatus_withoutStatus_returns400ValidationFailed() throws Exception {
         Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
 
