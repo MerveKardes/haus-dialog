@@ -72,7 +72,7 @@ class SpaForwardingIntegrationTest {
     }
 
     @Test
-    @WithMockUser(roles = "TENANT")
+    @WithMockUser(username = "sabine.weber@lindenhof.example", roles = "MANAGER")
     void apiEndpoint_stillReturnsJson() throws Exception {
         mockMvc.perform(get("/api/tickets"))
                 .andExpect(status().isOk())

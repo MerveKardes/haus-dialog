@@ -1,9 +1,15 @@
 package de.mervekardes.backend.ticket;
 
+import de.mervekardes.backend.building.Apartment;
+import de.mervekardes.backend.building.Building;
+import de.mervekardes.backend.common.exception.ForbiddenException;
 import de.mervekardes.backend.common.exception.NotFoundException;
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
 import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
+import de.mervekardes.backend.user.AppUser;
+import de.mervekardes.backend.user.AppUserRepository;
+import de.mervekardes.backend.user.Trade;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,43 +33,124 @@ class TicketServiceTest {
     @Mock
     private TicketRepository ticketRepository;
 
+    @Mock
+    private AppUserRepository appUserRepository;
+
     private TicketService ticketService;
+
+    private Apartment apartment;
+    private AppUser tenant;
+    private AppUser otherTenant;
+    private AppUser craftsman;
+    private AppUser otherCraftsman;
+    private AppUser manager;
 
     @BeforeEach
     void setUp() {
-        ticketService = new TicketService(ticketRepository, new TicketMapper());
+        ticketService = new TicketService(ticketRepository, appUserRepository, new TicketMapper());
+
+        apartment = new Apartment(new Building("Haus 7", "Lindenhofstraße 7"), "3B", 3);
+        tenant = withId(1L, AppUser.tenant("ayse@lindenhof.example", "hash", "Ayşe Demir", apartment));
+        otherTenant = withId(2L, AppUser.tenant("jonas@lindenhof.example", "hash", "Jonas Becker", apartment));
+        craftsman = withId(3L, AppUser.craftsman("max@glaserei.example", "hash", "Max Schmidt",
+                "Glaserei Schmidt", Trade.GLAZIER));
+        otherCraftsman = withId(4L, AppUser.craftsman("emre@sanitaer.example", "hash", "Emre Yılmaz",
+                "Sanitär Yılmaz", Trade.PLUMBER));
+        manager = withId(5L, AppUser.manager("sabine@lindenhof.example", "hash", "Sabine Weber"));
+    }
+
+    // getAllTickets
+
+    @Test
+    void getAllTickets_asTenant_returnsOwnTickets() {
+        loggedIn(tenant);
+        when(ticketRepository.findAllByCreatedByOrderByCreatedAtDesc(tenant))
+                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
+
+        List<TicketResponse> result = ticketService.getAllTickets(tenant.getEmail(), null);
+
+        assertThat(result).extracting(TicketResponse::title).containsExactly("Fenster kaputt");
+        verify(ticketRepository, never()).findAllByOrderByCreatedAtDesc();
     }
 
     @Test
-    void getAllTickets_withoutStatus_returnsAllTickets() {
-        Ticket ticket = ticket(1L, "Fenster kaputt");
-        when(ticketRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(ticket));
+    void getAllTickets_asTenantWithStatus_returnsOwnTicketsWithThatStatus() {
+        loggedIn(tenant);
+        when(ticketRepository.findAllByCreatedByAndStatusOrderByCreatedAtDesc(tenant, TicketStatus.DONE))
+                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
 
-        List<TicketResponse> result = ticketService.getAllTickets(null);
+        List<TicketResponse> result = ticketService.getAllTickets(tenant.getEmail(), TicketStatus.DONE);
 
-        assertThat(result)
-                .extracting(TicketResponse::title)
-                .containsExactly("Fenster kaputt");
+        assertThat(result).hasSize(1);
         verify(ticketRepository, never()).findAllByStatusOrderByCreatedAtDesc(any());
     }
 
     @Test
-    void getAllTickets_withStatus_returnsOnlyTicketsWithThatStatus() {
-        Ticket ticket = ticket(1L, "Fenster kaputt");
-        when(ticketRepository.findAllByStatusOrderByCreatedAtDesc(TicketStatus.OPEN)).thenReturn(List.of(ticket));
+    void getAllTickets_asCraftsman_returnsAssignedTickets() {
+        loggedIn(craftsman);
+        when(ticketRepository.findAllByAssigneeOrderByCreatedAtDesc(craftsman))
+                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
 
-        List<TicketResponse> result = ticketService.getAllTickets(TicketStatus.OPEN);
+        List<TicketResponse> result = ticketService.getAllTickets(craftsman.getEmail(), null);
+
+        assertThat(result).extracting(TicketResponse::title).containsExactly("Fenster kaputt");
+        verify(ticketRepository, never()).findAllByOrderByCreatedAtDesc();
+    }
+
+    @Test
+    void getAllTickets_asCraftsmanWithStatus_returnsAssignedTicketsWithThatStatus() {
+        loggedIn(craftsman);
+        when(ticketRepository.findAllByAssigneeAndStatusOrderByCreatedAtDesc(craftsman, TicketStatus.IN_PROGRESS))
+                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
+
+        List<TicketResponse> result = ticketService.getAllTickets(craftsman.getEmail(), TicketStatus.IN_PROGRESS);
+
+        assertThat(result).hasSize(1);
+        verify(ticketRepository, never()).findAllByStatusOrderByCreatedAtDesc(any());
+    }
+
+    @Test
+    void getAllTickets_asManager_returnsAllTickets() {
+        loggedIn(manager);
+        when(ticketRepository.findAllByOrderByCreatedAtDesc())
+                .thenReturn(List.of(ticket(1L, "Fenster kaputt"), ticket(2L, "Tor klemmt")));
+
+        List<TicketResponse> result = ticketService.getAllTickets(manager.getEmail(), null);
+
+        assertThat(result).extracting(TicketResponse::title).containsExactly("Fenster kaputt", "Tor klemmt");
+    }
+
+    @Test
+    void getAllTickets_asManagerWithStatus_returnsAllTicketsWithThatStatus() {
+        loggedIn(manager);
+        when(ticketRepository.findAllByStatusOrderByCreatedAtDesc(TicketStatus.OPEN))
+                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
+
+        List<TicketResponse> result = ticketService.getAllTickets(manager.getEmail(), TicketStatus.OPEN);
 
         assertThat(result).hasSize(1);
         verify(ticketRepository, never()).findAllByOrderByCreatedAtDesc();
     }
 
     @Test
-    void getTicketById_whenTicketExists_returnsTicket() {
-        Ticket ticket = ticket(1L, "Fenster kaputt");
+    void getAllTickets_withUnknownUser_throwsNotFoundException() {
+        when(appUserRepository.findByEmail("deleted@lindenhof.example")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> ticketService.getAllTickets("deleted@lindenhof.example", null))
+                .isInstanceOf(NotFoundException.class)
+                .extracting("code")
+                .isEqualTo("USER_NOT_FOUND");
+    }
+
+    // getTicketById
+
+    @Test
+    void getTicketById_asOwner_returnsTicket() {
+        loggedIn(tenant);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
 
-        TicketResponse result = ticketService.getTicketById(1L);
+        TicketResponse result = ticketService.getTicketById(tenant.getEmail(), 1L);
 
         assertThat(result.id()).isEqualTo(1L);
         assertThat(result.title()).isEqualTo("Fenster kaputt");
@@ -74,23 +161,90 @@ class TicketServiceTest {
     }
 
     @Test
+    void getTicketById_asOtherTenant_throwsForbiddenException() {
+        loggedIn(otherTenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticketCreatedBy(1L, tenant)));
+
+        assertThatThrownBy(() -> ticketService.getTicketById(otherTenant.getEmail(), 1L))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessage("No access to ticket 1")
+                .extracting("code")
+                .isEqualTo("TICKET_ACCESS_DENIED");
+    }
+
+    @Test
+    void getTicketById_asTenantForTicketWithoutAuthor_throwsForbiddenException() {
+        loggedIn(tenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket(1L, "Fenster kaputt")));
+
+        assertThatThrownBy(() -> ticketService.getTicketById(tenant.getEmail(), 1L))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    void getTicketById_asAssignedCraftsman_returnsTicket() {
+        loggedIn(craftsman);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setAssignee(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+
+        TicketResponse result = ticketService.getTicketById(craftsman.getEmail(), 1L);
+
+        assertThat(result.id()).isEqualTo(1L);
+    }
+
+    @Test
+    void getTicketById_asCraftsmanOfUnassignedTicket_throwsForbiddenException() {
+        loggedIn(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticketCreatedBy(1L, tenant)));
+
+        assertThatThrownBy(() -> ticketService.getTicketById(craftsman.getEmail(), 1L))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    void getTicketById_asOtherCraftsman_throwsForbiddenException() {
+        loggedIn(otherCraftsman);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setAssignee(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+
+        assertThatThrownBy(() -> ticketService.getTicketById(otherCraftsman.getEmail(), 1L))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    void getTicketById_asManager_returnsAnyTicket() {
+        loggedIn(manager);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticketCreatedBy(1L, tenant)));
+
+        TicketResponse result = ticketService.getTicketById(manager.getEmail(), 1L);
+
+        assertThat(result.id()).isEqualTo(1L);
+    }
+
+    @Test
     void getTicketById_whenTicketDoesNotExist_throwsNotFoundException() {
+        loggedIn(tenant);
         when(ticketRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> ticketService.getTicketById(99L))
+        assertThatThrownBy(() -> ticketService.getTicketById(tenant.getEmail(), 99L))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("Ticket 99 not found")
                 .extracting("code")
                 .isEqualTo("TICKET_NOT_FOUND");
     }
 
+    // createTicket
+
     @Test
-    void createTicket_savesNewTicketWithStatusOpen() {
+    void createTicket_setsAuthorAndApartmentFromLoggedInTenant() {
+        loggedIn(tenant);
         CreateTicketRequest request = new CreateTicketRequest(
                 "Tor klemmt", "Garagentor geht nicht auf", TicketCategory.OTHER, TicketLocation.GARAGE);
         when(ticketRepository.save(any(Ticket.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        TicketResponse result = ticketService.createTicket(request);
+        TicketResponse result = ticketService.createTicket(tenant.getEmail(), request);
 
         ArgumentCaptor<Ticket> captor = ArgumentCaptor.forClass(Ticket.class);
         verify(ticketRepository).save(captor.capture());
@@ -100,29 +254,91 @@ class TicketServiceTest {
         assertThat(saved.getCategory()).isEqualTo(TicketCategory.OTHER);
         assertThat(saved.getLocation()).isEqualTo(TicketLocation.GARAGE);
         assertThat(saved.getStatus()).isEqualTo(TicketStatus.OPEN);
+        assertThat(saved.getCreatedBy()).isSameAs(tenant);
+        assertThat(saved.getApartment()).isSameAs(apartment);
         assertThat(result.status()).isEqualTo(TicketStatus.OPEN);
     }
 
     @Test
-    void updateStatus_whenTicketExists_changesStatus() {
-        Ticket ticket = ticket(1L, "Fenster kaputt");
+    void createTicket_forTenantWithoutApartment_throwsIllegalStateException() {
+        AppUser tenantWithoutApartment = withId(6L, AppUser.tenant("ohne@lindenhof.example", "hash", "Ohne Wohnung", null));
+        loggedIn(tenantWithoutApartment);
+        CreateTicketRequest request = new CreateTicketRequest(
+                "Tor klemmt", "Garagentor geht nicht auf", TicketCategory.OTHER, TicketLocation.GARAGE);
+
+        assertThatThrownBy(() -> ticketService.createTicket(tenantWithoutApartment.getEmail(), request))
+                .isInstanceOf(IllegalStateException.class);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    // updateStatus
+
+    @Test
+    void updateStatus_asManager_changesStatus() {
+        loggedIn(manager);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
         when(ticketRepository.save(ticket)).thenReturn(ticket);
 
-        TicketResponse result = ticketService.updateStatus(1L, new UpdateTicketStatusRequest(TicketStatus.IN_PROGRESS));
+        TicketResponse result = ticketService.updateStatus(
+                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.IN_PROGRESS));
 
         assertThat(result.status()).isEqualTo(TicketStatus.IN_PROGRESS);
         assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
     }
 
     @Test
+    void updateStatus_asAssignedCraftsman_changesStatus() {
+        loggedIn(craftsman);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setAssignee(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+
+        TicketResponse result = ticketService.updateStatus(
+                craftsman.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE));
+
+        assertThat(result.status()).isEqualTo(TicketStatus.DONE);
+    }
+
+    @Test
+    void updateStatus_asUnassignedCraftsman_throwsForbiddenAndDoesNotSave() {
+        loggedIn(otherCraftsman);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setAssignee(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE);
+
+        assertThatThrownBy(() -> ticketService.updateStatus(otherCraftsman.getEmail(), 1L, request))
+                .isInstanceOf(ForbiddenException.class);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.OPEN);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
     void updateStatus_whenTicketDoesNotExist_throwsNotFoundException() {
+        loggedIn(manager);
         when(ticketRepository.findById(99L)).thenReturn(Optional.empty());
         UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE);
 
-        assertThatThrownBy(() -> ticketService.updateStatus(99L, request))
+        assertThatThrownBy(() -> ticketService.updateStatus(manager.getEmail(), 99L, request))
                 .isInstanceOf(NotFoundException.class);
         verify(ticketRepository, never()).save(any());
+    }
+
+    private void loggedIn(AppUser user) {
+        when(appUserRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+    }
+
+    private static AppUser withId(Long id, AppUser user) {
+        user.setId(id);
+        return user;
+    }
+
+    private static Ticket ticketCreatedBy(Long id, AppUser author) {
+        Ticket ticket = ticket(id, "Fenster kaputt");
+        ticket.setCreatedBy(author);
+        return ticket;
     }
 
     private static Ticket ticket(Long id, String title) {
