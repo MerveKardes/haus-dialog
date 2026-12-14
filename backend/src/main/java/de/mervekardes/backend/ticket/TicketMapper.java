@@ -2,6 +2,7 @@ package de.mervekardes.backend.ticket;
 
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
+import de.mervekardes.backend.user.dto.CraftsmanResponse;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -16,7 +17,9 @@ public class TicketMapper {
                 ticket.getLocation(),
                 ticket.getStatus(),
                 ticket.getCreatedAt(),
-                ticket.getUpdatedAt()
+                ticket.getUpdatedAt(),
+                ticket.getAssignee() == null ? null : CraftsmanResponse.from(ticket.getAssignee()),
+                ticket.getAssignedAt()
         );
     }
 

@@ -2,8 +2,10 @@ package de.mervekardes.backend.ticket;
 
 import de.mervekardes.backend.building.Apartment;
 import de.mervekardes.backend.building.Building;
+import de.mervekardes.backend.common.exception.BadRequestException;
 import de.mervekardes.backend.common.exception.ForbiddenException;
 import de.mervekardes.backend.common.exception.NotFoundException;
+import de.mervekardes.backend.ticket.dto.AssignTicketRequest;
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
 import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
@@ -17,6 +19,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +34,8 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TicketServiceTest {
+
+    private static final Instant NOW = Instant.parse("2026-12-14T09:00:00Z");
 
     @Mock
     private TicketRepository ticketRepository;
@@ -47,7 +54,8 @@ class TicketServiceTest {
 
     @BeforeEach
     void setUp() {
-        ticketService = new TicketService(ticketRepository, appUserRepository, new TicketMapper());
+        ticketService = new TicketService(ticketRepository, appUserRepository, new TicketMapper(),
+                Clock.fixed(NOW, ZoneOffset.UTC));
 
         apartment = new Apartment(new Building("Haus 7", "Lindenhofstraße 7"), "3B", 3);
         tenant = withId(1L, AppUser.tenant("ayse@lindenhof.example", "hash", "Ayşe Demir", apartment));
@@ -322,6 +330,112 @@ class TicketServiceTest {
         UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE);
 
         assertThatThrownBy(() -> ticketService.updateStatus(manager.getEmail(), 99L, request))
+                .isInstanceOf(NotFoundException.class);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    // assignCraftsman
+
+    @Test
+    void assignCraftsman_toOpenTicket_setsAssigneeStatusAndAssignedAt() {
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(appUserRepository.findById(3L)).thenReturn(Optional.of(craftsman));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+
+        TicketResponse result = ticketService.assignCraftsman(1L, new AssignTicketRequest(3L));
+
+        assertThat(ticket.getAssignee()).isSameAs(craftsman);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(ticket.getAssignedAt()).isEqualTo(NOW);
+        assertThat(result.status()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(result.assignedAt()).isEqualTo(NOW);
+        assertThat(result.assignee().id()).isEqualTo(3L);
+        assertThat(result.assignee().companyName()).isEqualTo("Glaserei Schmidt");
+    }
+
+    @Test
+    void assignCraftsman_toInProgressTicket_reassignsAndClearsAppointment() {
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setStatus(TicketStatus.IN_PROGRESS);
+        ticket.setAssignee(craftsman);
+        ticket.setAssignedAt(NOW.minusSeconds(86_400));
+        ticket.setAppointmentFrom(NOW.plusSeconds(3_600));
+        ticket.setAppointmentTo(NOW.plusSeconds(7_200));
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(appUserRepository.findById(4L)).thenReturn(Optional.of(otherCraftsman));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+
+        ticketService.assignCraftsman(1L, new AssignTicketRequest(4L));
+
+        assertThat(ticket.getAssignee()).isSameAs(otherCraftsman);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(ticket.getAssignedAt()).isEqualTo(NOW);
+        assertThat(ticket.getAppointmentFrom()).isNull();
+        assertThat(ticket.getAppointmentTo()).isNull();
+    }
+
+    @Test
+    void assignCraftsman_toPaymentTicket_throwsBadRequestAndDoesNotSave() {
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setCategory(TicketCategory.PAYMENT);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        AssignTicketRequest request = new AssignTicketRequest(3L);
+
+        assertThatThrownBy(() -> ticketService.assignCraftsman(1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "PAYMENT_TICKET_NOT_ASSIGNABLE");
+        assertThat(ticket.getAssignee()).isNull();
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void assignCraftsman_toDoneTicket_throwsBadRequestAndDoesNotSave() {
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setStatus(TicketStatus.DONE);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        AssignTicketRequest request = new AssignTicketRequest(3L);
+
+        assertThatThrownBy(() -> ticketService.assignCraftsman(1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_STATUS_TRANSITION");
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.DONE);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void assignCraftsman_toTenant_throwsBadRequestAndDoesNotSave() {
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(appUserRepository.findById(1L)).thenReturn(Optional.of(tenant));
+        AssignTicketRequest request = new AssignTicketRequest(1L);
+
+        assertThatThrownBy(() -> ticketService.assignCraftsman(1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_ASSIGNEE");
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.OPEN);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void assignCraftsman_toUnknownUser_throwsBadRequestAndDoesNotSave() {
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(appUserRepository.findById(99L)).thenReturn(Optional.empty());
+        AssignTicketRequest request = new AssignTicketRequest(99L);
+
+        assertThatThrownBy(() -> ticketService.assignCraftsman(1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_ASSIGNEE");
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void assignCraftsman_whenTicketDoesNotExist_throwsNotFoundException() {
+        when(ticketRepository.findById(99L)).thenReturn(Optional.empty());
+        AssignTicketRequest request = new AssignTicketRequest(3L);
+
+        assertThatThrownBy(() -> ticketService.assignCraftsman(99L, request))
                 .isInstanceOf(NotFoundException.class);
         verify(ticketRepository, never()).save(any());
     }
