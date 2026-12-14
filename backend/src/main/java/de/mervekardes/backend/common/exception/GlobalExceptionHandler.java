@@ -26,6 +26,12 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(ex.getCode(), ex.getMessage());
     }
 
+    @ExceptionHandler(BadRequestException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleBadRequest(BadRequestException ex) {
+        return new ErrorResponse(ex.getCode(), ex.getMessage());
+    }
+
     // Thrown by the AuthenticationManager in AuthController (wrong e-mail or password)
     @ExceptionHandler(AuthenticationException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)

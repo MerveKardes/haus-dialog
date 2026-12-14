@@ -1,5 +1,6 @@
 package de.mervekardes.backend.ticket;
 
+import de.mervekardes.backend.ticket.dto.AssignTicketRequest;
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
 import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
@@ -44,5 +45,10 @@ public class TicketController {
     public TicketResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateTicketStatusRequest request,
                                        Authentication authentication) {
         return ticketService.updateStatus(authentication.getName(), id, request);
+    }
+
+    @PatchMapping("/{id}/assignee")
+    public TicketResponse assignCraftsman(@PathVariable Long id, @Valid @RequestBody AssignTicketRequest request) {
+        return ticketService.assignCraftsman(id, request);
     }
 }

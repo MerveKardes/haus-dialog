@@ -17,15 +17,6 @@ public class CraftsmanService {
                 ? appUserRepository.findAllByRoleOrderByCompanyNameAsc(Role.CRAFTSMAN)
                 : appUserRepository.findAllByRoleAndTradeOrderByCompanyNameAsc(Role.CRAFTSMAN, trade);
 
-        return craftsmen.stream().map(this::toResponse).toList();
-    }
-
-    private CraftsmanResponse toResponse(AppUser craftsman) {
-        return new CraftsmanResponse(
-                craftsman.getId(),
-                craftsman.getFullName(),
-                craftsman.getCompanyName(),
-                craftsman.getTrade()
-        );
+        return craftsmen.stream().map(CraftsmanResponse::from).toList();
     }
 }

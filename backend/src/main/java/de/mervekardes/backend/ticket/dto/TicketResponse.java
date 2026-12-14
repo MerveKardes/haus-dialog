@@ -3,6 +3,7 @@ package de.mervekardes.backend.ticket.dto;
 import de.mervekardes.backend.ticket.TicketCategory;
 import de.mervekardes.backend.ticket.TicketLocation;
 import de.mervekardes.backend.ticket.TicketStatus;
+import de.mervekardes.backend.user.dto.CraftsmanResponse;
 
 import java.time.Instant;
 
@@ -14,6 +15,8 @@ public record TicketResponse(
         TicketLocation location,
         TicketStatus status,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        CraftsmanResponse assignee,
+        Instant assignedAt
 ) {
 }

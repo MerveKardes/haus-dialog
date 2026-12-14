@@ -311,6 +311,91 @@ class TicketControllerIntegrationTest {
                 .isEqualTo(TicketStatus.IN_PROGRESS);
     }
 
+    // PATCH /api/tickets/{id}/assignee
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void assignCraftsman_setsAssigneeAndInProgress() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+        AppUser glazier = user(CRAFTSMAN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "craftsmanId": %d }
+                                """.formatted(glazier.getId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.assignee.id").value(glazier.getId()))
+                .andExpect(jsonPath("$.assignee.companyName").value("Glaserei Schmidt"))
+                .andExpect(jsonPath("$.assignee.trade").value("GLAZIER"))
+                .andExpect(jsonPath("$.assignedAt").isNotEmpty());
+
+        Ticket updated = ticketRepository.findById(ticket.getId()).orElseThrow();
+        assertThat(updated.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(updated.getAssignee().getId()).isEqualTo(glazier.getId());
+        assertThat(updated.getAssignedAt()).isNotNull();
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void assignCraftsman_withoutCraftsmanId_returns400ValidationFailed() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").value("craftsmanId: must not be null"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void assignCraftsman_toTenant_returns400AndKeepsTicketOpen() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "craftsmanId": %d }
+                                """.formatted(user(OTHER_TENANT).getId())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_ASSIGNEE"));
+
+        Ticket unchanged = ticketRepository.findById(ticket.getId()).orElseThrow();
+        assertThat(unchanged.getStatus()).isEqualTo(TicketStatus.OPEN);
+        assertThat(unchanged.getAssignee()).isNull();
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void assignCraftsman_toPaymentTicket_returns400() throws Exception {
+        Ticket ticket = saveTicket("Miete August", TicketStatus.OPEN);
+        ticket.setCategory(TicketCategory.PAYMENT);
+        ticketRepository.save(ticket);
+
+        mockMvc.perform(patch("/api/tickets/{id}/assignee", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "craftsmanId": %d }
+                                """.formatted(user(CRAFTSMAN).getId())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PAYMENT_TICKET_NOT_ASSIGNABLE"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void assignCraftsman_withUnknownTicket_returns404() throws Exception {
+        mockMvc.perform(patch("/api/tickets/{id}/assignee", 999999).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "craftsmanId": %d }
+                                """.formatted(user(CRAFTSMAN).getId())))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TICKET_NOT_FOUND"));
+    }
+
     // Without login
 
     @ParameterizedTest(name = "{0} {1} -> 401")
@@ -319,6 +404,7 @@ class TicketControllerIntegrationTest {
             GET   | /api/tickets/1
             POST  | /api/tickets
             PATCH | /api/tickets/1/status
+            PATCH | /api/tickets/1/assignee
             """)
     @WithAnonymousUser
     void ticketEndpoint_withoutLogin_returns401(String method, String url) throws Exception {

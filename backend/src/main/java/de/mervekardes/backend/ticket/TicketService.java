@@ -1,15 +1,20 @@
 package de.mervekardes.backend.ticket;
 
+import de.mervekardes.backend.common.exception.BadRequestException;
 import de.mervekardes.backend.common.exception.ForbiddenException;
 import de.mervekardes.backend.common.exception.NotFoundException;
+import de.mervekardes.backend.ticket.dto.AssignTicketRequest;
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
 import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
 import de.mervekardes.backend.user.AppUser;
 import de.mervekardes.backend.user.AppUserRepository;
+import de.mervekardes.backend.user.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -19,10 +24,14 @@ public class TicketService {
     private static final String TICKET_NOT_FOUND = "TICKET_NOT_FOUND";
     private static final String TICKET_ACCESS_DENIED = "TICKET_ACCESS_DENIED";
     private static final String USER_NOT_FOUND = "USER_NOT_FOUND";
+    private static final String PAYMENT_TICKET_NOT_ASSIGNABLE = "PAYMENT_TICKET_NOT_ASSIGNABLE";
+    private static final String INVALID_STATUS_TRANSITION = "INVALID_STATUS_TRANSITION";
+    private static final String INVALID_ASSIGNEE = "INVALID_ASSIGNEE";
 
     private final TicketRepository ticketRepository;
     private final AppUserRepository appUserRepository;
     private final TicketMapper ticketMapper;
+    private final Clock clock;
 
     public List<TicketResponse> getAllTickets(String email, TicketStatus status) {
         AppUser currentUser = findUser(email);
@@ -77,6 +86,30 @@ public class TicketService {
         return ticketMapper.toResponse(ticketRepository.save(ticket));
     }
 
+    public TicketResponse assignCraftsman(Long id, AssignTicketRequest request) {
+        Ticket ticket = findTicket(id);
+
+        if (ticket.getCategory() == TicketCategory.PAYMENT) {
+            throw new BadRequestException(PAYMENT_TICKET_NOT_ASSIGNABLE,
+                    "Payment tickets cannot be assigned to a craftsman");
+        }
+
+        if (ticket.getStatus() == TicketStatus.DONE) {
+            throw new BadRequestException(INVALID_STATUS_TRANSITION,
+                    "Ticket " + id + " is done and cannot be assigned");
+        }
+
+        AppUser craftsman = findCraftsman(request.craftsmanId());
+
+        ticket.setAssignee(craftsman);
+        ticket.setStatus(TicketStatus.IN_PROGRESS);
+        ticket.setAssignedAt(Instant.now(clock));
+        ticket.setAppointmentFrom(null);
+        ticket.setAppointmentTo(null);
+
+        return ticketMapper.toResponse(ticketRepository.save(ticket));
+    }
+
     private Ticket findTicket(Long id) {
         return ticketRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException(TICKET_NOT_FOUND, "Ticket " + id + " not found"));
@@ -85,6 +118,13 @@ public class TicketService {
     private AppUser findUser(String email) {
         return appUserRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException(USER_NOT_FOUND, "User not found"));
+    }
+
+    private AppUser findCraftsman(Long id) {
+        return appUserRepository.findById(id)
+                .filter(user -> user.getRole() == Role.CRAFTSMAN)
+                .orElseThrow(() -> new BadRequestException(INVALID_ASSIGNEE,
+                        "User " + id + " is not a craftsman"));
     }
 
     private void checkTicketAccess(Ticket ticket, AppUser currentUser) {
