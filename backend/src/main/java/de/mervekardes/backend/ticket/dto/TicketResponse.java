@@ -17,6 +17,7 @@ public record TicketResponse(
         Instant createdAt,
         Instant updatedAt,
         CraftsmanResponse assignee,
-        Instant assignedAt
+        Instant assignedAt,
+        Instant doneAt
 ) {
 }

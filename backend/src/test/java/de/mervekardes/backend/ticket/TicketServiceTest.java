@@ -11,10 +11,13 @@ import de.mervekardes.backend.ticket.dto.TicketResponse;
 import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
 import de.mervekardes.backend.user.AppUser;
 import de.mervekardes.backend.user.AppUserRepository;
+import de.mervekardes.backend.user.Role;
 import de.mervekardes.backend.user.Trade;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -281,24 +284,83 @@ class TicketServiceTest {
 
     // updateStatus
 
+    @ParameterizedTest(name = "{2}: {0} -> {1} allowed={3}")
+    @CsvSource(delimiter = '|', textBlock = """
+            OPEN        | OPEN        | TENANT    | false
+            OPEN        | OPEN        | CRAFTSMAN | false
+            OPEN        | OPEN        | MANAGER   | false
+            OPEN        | IN_PROGRESS | TENANT    | false
+            OPEN        | IN_PROGRESS | CRAFTSMAN | false
+            OPEN        | IN_PROGRESS | MANAGER   | false
+            OPEN        | DONE        | TENANT    | false
+            OPEN        | DONE        | CRAFTSMAN | false
+            OPEN        | DONE        | MANAGER   | false
+            IN_PROGRESS | OPEN        | TENANT    | false
+            IN_PROGRESS | OPEN        | CRAFTSMAN | false
+            IN_PROGRESS | OPEN        | MANAGER   | false
+            IN_PROGRESS | IN_PROGRESS | TENANT    | false
+            IN_PROGRESS | IN_PROGRESS | CRAFTSMAN | false
+            IN_PROGRESS | IN_PROGRESS | MANAGER   | false
+            IN_PROGRESS | DONE        | TENANT    | false
+            IN_PROGRESS | DONE        | CRAFTSMAN | true
+            IN_PROGRESS | DONE        | MANAGER   | true
+            DONE        | OPEN        | TENANT    | false
+            DONE        | OPEN        | CRAFTSMAN | false
+            DONE        | OPEN        | MANAGER   | true
+            DONE        | IN_PROGRESS | TENANT    | false
+            DONE        | IN_PROGRESS | CRAFTSMAN | false
+            DONE        | IN_PROGRESS | MANAGER   | false
+            DONE        | DONE        | TENANT    | false
+            DONE        | DONE        | CRAFTSMAN | false
+            DONE        | DONE        | MANAGER   | false
+            """)
+    void updateStatus_followsTransitionRules(TicketStatus from, TicketStatus to, Role role, boolean allowed) {
+        AppUser user = userWithRole(role);
+        loggedIn(user);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setAssignee(craftsman);
+        ticket.setStatus(from);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(to);
+
+        if (allowed) {
+            when(ticketRepository.save(ticket)).thenReturn(ticket);
+
+            TicketResponse result = ticketService.updateStatus(user.getEmail(), 1L, request);
+
+            assertThat(result.status()).isEqualTo(to);
+        } else {
+            assertThatThrownBy(() -> ticketService.updateStatus(user.getEmail(), 1L, request))
+                    .isInstanceOf(BadRequestException.class)
+                    .hasFieldOrPropertyWithValue("code", "INVALID_STATUS_TRANSITION");
+            assertThat(ticket.getStatus()).isEqualTo(from);
+            verify(ticketRepository, never()).save(any());
+        }
+    }
+
     @Test
-    void updateStatus_asManager_changesStatus() {
+    void updateStatus_toDoneAsManager_setsDoneAt() {
         loggedIn(manager);
         Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setStatus(TicketStatus.IN_PROGRESS);
+        ticket.setAssignee(craftsman);
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
         when(ticketRepository.save(ticket)).thenReturn(ticket);
 
         TicketResponse result = ticketService.updateStatus(
-                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.IN_PROGRESS));
+                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE));
 
-        assertThat(result.status()).isEqualTo(TicketStatus.IN_PROGRESS);
-        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(result.status()).isEqualTo(TicketStatus.DONE);
+        assertThat(result.doneAt()).isEqualTo(NOW);
+        assertThat(ticket.getDoneAt()).isEqualTo(NOW);
+        assertThat(ticket.getAssignee()).isSameAs(craftsman);
     }
 
     @Test
-    void updateStatus_asAssignedCraftsman_changesStatus() {
+    void updateStatus_toDoneAsAssignedCraftsman_setsDoneAt() {
         loggedIn(craftsman);
         Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setStatus(TicketStatus.IN_PROGRESS);
         ticket.setAssignee(craftsman);
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
         when(ticketRepository.save(ticket)).thenReturn(ticket);
@@ -307,19 +369,78 @@ class TicketServiceTest {
                 craftsman.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE));
 
         assertThat(result.status()).isEqualTo(TicketStatus.DONE);
+        assertThat(ticket.getDoneAt()).isEqualTo(NOW);
+    }
+
+    @Test
+    void updateStatus_openPaymentTicketToDoneAsManager_setsDoneAt() {
+        loggedIn(manager);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setCategory(TicketCategory.PAYMENT);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+
+        TicketResponse result = ticketService.updateStatus(
+                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE));
+
+        assertThat(result.status()).isEqualTo(TicketStatus.DONE);
+        assertThat(ticket.getDoneAt()).isEqualTo(NOW);
+        assertThat(ticket.getAssignee()).isNull();
+    }
+
+    @Test
+    void updateStatus_openPaymentTicketToDoneAsTenant_throwsBadRequestAndDoesNotSave() {
+        loggedIn(tenant);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setCategory(TicketCategory.PAYMENT);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE);
+
+        assertThatThrownBy(() -> ticketService.updateStatus(tenant.getEmail(), 1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_STATUS_TRANSITION");
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.OPEN);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void updateStatus_reopenAsManager_clearsAssignmentAppointmentAndDoneAt() {
+        loggedIn(manager);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setStatus(TicketStatus.DONE);
+        ticket.setAssignee(craftsman);
+        ticket.setAssignedAt(NOW.minusSeconds(172_800));
+        ticket.setAppointmentFrom(NOW.minusSeconds(90_000));
+        ticket.setAppointmentTo(NOW.minusSeconds(82_800));
+        ticket.setDoneAt(NOW.minusSeconds(3_600));
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+
+        TicketResponse result = ticketService.updateStatus(
+                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.OPEN));
+
+        assertThat(result.status()).isEqualTo(TicketStatus.OPEN);
+        assertThat(result.assignee()).isNull();
+        assertThat(ticket.getAssignee()).isNull();
+        assertThat(ticket.getAssignedAt()).isNull();
+        assertThat(ticket.getAppointmentFrom()).isNull();
+        assertThat(ticket.getAppointmentTo()).isNull();
+        assertThat(ticket.getDoneAt()).isNull();
     }
 
     @Test
     void updateStatus_asUnassignedCraftsman_throwsForbiddenAndDoesNotSave() {
         loggedIn(otherCraftsman);
         Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setStatus(TicketStatus.IN_PROGRESS);
         ticket.setAssignee(craftsman);
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
         UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE);
 
         assertThatThrownBy(() -> ticketService.updateStatus(otherCraftsman.getEmail(), 1L, request))
                 .isInstanceOf(ForbiddenException.class);
-        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.OPEN);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(ticket.getDoneAt()).isNull();
         verify(ticketRepository, never()).save(any());
     }
 
@@ -442,6 +563,14 @@ class TicketServiceTest {
 
     private void loggedIn(AppUser user) {
         when(appUserRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+    }
+
+    private AppUser userWithRole(Role role) {
+        return switch (role) {
+            case TENANT -> tenant;
+            case CRAFTSMAN -> craftsman;
+            case MANAGER -> manager;
+        };
     }
 
     private static AppUser withId(Long id, AppUser user) {

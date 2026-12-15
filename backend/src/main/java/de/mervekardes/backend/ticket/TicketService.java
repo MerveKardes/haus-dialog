@@ -82,7 +82,19 @@ public class TicketService {
 
         checkTicketAccess(ticket, currentUser);
 
-        ticket.setStatus(request.status());
+        TicketStatus targetStatus = request.status();
+
+        if (!isAllowedTransition(ticket, targetStatus, currentUser.getRole())) {
+            throw new BadRequestException(INVALID_STATUS_TRANSITION,
+                    "Ticket " + id + " cannot change from " + ticket.getStatus() + " to " + targetStatus);
+        }
+
+        if (targetStatus == TicketStatus.DONE) {
+            markDone(ticket);
+        } else {
+            reopen(ticket);
+        }
+
         return ticketMapper.toResponse(ticketRepository.save(ticket));
     }
 
@@ -141,5 +153,30 @@ public class TicketService {
 
     private static boolean isSameUser(AppUser ticketUser, AppUser currentUser) {
         return ticketUser != null && ticketUser.getId().equals(currentUser.getId());
+    }
+
+    private static boolean isAllowedTransition(Ticket ticket, TicketStatus to, Role role) {
+        TicketStatus from = ticket.getStatus();
+        return switch (to) {
+            case DONE -> (from == TicketStatus.IN_PROGRESS && (role == Role.MANAGER || role == Role.CRAFTSMAN))
+                    || (from == TicketStatus.OPEN && ticket.getCategory() == TicketCategory.PAYMENT
+                    && role == Role.MANAGER);
+            case OPEN -> from == TicketStatus.DONE && role == Role.MANAGER;
+            case IN_PROGRESS -> false;
+        };
+    }
+
+    private void markDone(Ticket ticket) {
+        ticket.setStatus(TicketStatus.DONE);
+        ticket.setDoneAt(Instant.now(clock));
+    }
+
+    private void reopen(Ticket ticket) {
+        ticket.setStatus(TicketStatus.OPEN);
+        ticket.setAssignee(null);
+        ticket.setAssignedAt(null);
+        ticket.setDoneAt(null);
+        ticket.setAppointmentFrom(null);
+        ticket.setAppointmentTo(null);
     }
 }

@@ -41,7 +41,7 @@ OPEN ──(manager assigns craftsman)──> IN_PROGRESS ──(craftsman or ma
 
 - Assigning a craftsman sets the status to `IN_PROGRESS` and sets `assigned_at`.
 - The craftsman sets the appointment as a time window (`appointment_from`, `appointment_to`; the UI offers slots like 8–10, 9–12, 12–15, 15–18 Uhr); the tenant sees "Handwerker: Glaserei, Termin Do. 9–12 Uhr". `appointment_to` must be after `appointment_from`, and the window must not be in the past.
-- Only the assigned craftsman or a manager may set `DONE`; this sets `done_at`. A manager may reopen a ticket (`DONE` → `OPEN`), which clears `assignee_id`, `assigned_at`, `done_at` and the appointment.
+- Only the assigned craftsman or a manager may set `DONE`; this sets `done_at`. `PAYMENT` tickets are never assigned, so a manager closes them directly (`OPEN` → `DONE`). A manager may reopen a ticket (`DONE` → `OPEN`), which clears `assignee_id`, `assigned_at`, `done_at` and the appointment.
 - The tenant's progress bar ("Gemeldet · 24.11. → In Bearbeitung · 25.11. → Erledigt") uses `created_at`, `assigned_at` and `done_at`.
 - Invalid transitions return 400.
 - A tenant or craftsman opening a ticket that is not theirs (or not assigned to them) gets 403 `TICKET_ACCESS_DENIED`, not 404; this matches the 403 for editing a foreign ticket.

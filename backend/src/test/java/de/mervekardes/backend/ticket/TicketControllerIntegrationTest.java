@@ -17,6 +17,8 @@ import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Instant;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static de.mervekardes.backend.security.CsrfTestSupport.csrfCookieAndHeader;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -236,7 +238,28 @@ class TicketControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = MANAGER, roles = "MANAGER")
-    void updateStatus_changesStatus() throws Exception {
+    void updateStatus_toDoneAsManager_setsDoneAt() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "DONE" }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.doneAt").isNotEmpty())
+                .andExpect(jsonPath("$.assignee.companyName").value("Glaserei Schmidt"));
+
+        Ticket updated = ticketRepository.findById(ticket.getId()).orElseThrow();
+        assertThat(updated.getStatus()).isEqualTo(TicketStatus.DONE);
+        assertThat(updated.getDoneAt()).isNotNull();
+        assertThat(updated.getUpdatedAt()).isAfter(ticket.getUpdatedAt());
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void updateStatus_toInProgress_returns400AndKeepsStatus() throws Exception {
         Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
 
         mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
@@ -244,12 +267,73 @@ class TicketControllerIntegrationTest {
                         .content("""
                                 { "status": "IN_PROGRESS" }
                                 """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_STATUS_TRANSITION"));
+
+        assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getStatus())
+                .isEqualTo(TicketStatus.OPEN);
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void updateStatus_openPaymentTicketToDoneAsManager_returns200() throws Exception {
+        Ticket ticket = saveTicket("Miete August", TicketStatus.OPEN);
+        ticket.setCategory(TicketCategory.PAYMENT);
+        ticketRepository.save(ticket);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "DONE" }
+                                """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.doneAt").isNotEmpty())
+                .andExpect(jsonPath("$.assignee").isEmpty());
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void updateStatus_openNonPaymentTicketToDone_returns400() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "DONE" }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_STATUS_TRANSITION"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void updateStatus_reopenAsManager_clearsAssignment() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.DONE), CRAFTSMAN);
+        Instant assignedAt = Instant.parse("2026-12-10T08:00:00Z");
+        ticket.setAssignedAt(assignedAt);
+        ticket.setAppointmentFrom(assignedAt.plusSeconds(86_400));
+        ticket.setAppointmentTo(assignedAt.plusSeconds(97_200));
+        ticket.setDoneAt(assignedAt.plusSeconds(100_000));
+        ticketRepository.save(ticket);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "OPEN" }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OPEN"))
+                .andExpect(jsonPath("$.assignee").isEmpty())
+                .andExpect(jsonPath("$.assignedAt").isEmpty())
+                .andExpect(jsonPath("$.doneAt").isEmpty());
 
         Ticket updated = ticketRepository.findById(ticket.getId()).orElseThrow();
-        assertThat(updated.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
-        assertThat(updated.getUpdatedAt()).isAfter(ticket.getUpdatedAt());
+        assertThat(updated.getAssignee()).isNull();
+        assertThat(updated.getAssignedAt()).isNull();
+        assertThat(updated.getAppointmentFrom()).isNull();
+        assertThat(updated.getAppointmentTo()).isNull();
+        assertThat(updated.getDoneAt()).isNull();
     }
 
     @Test
@@ -288,10 +372,29 @@ class TicketControllerIntegrationTest {
                                 { "status": "DONE" }
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("DONE"));
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.doneAt").isNotEmpty());
 
         assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getStatus())
                 .isEqualTo(TicketStatus.DONE);
+    }
+
+    @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void updateStatus_reopenAsCraftsman_returns400AndKeepsStatus() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.DONE), CRAFTSMAN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "OPEN" }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_STATUS_TRANSITION"));
+
+        Ticket unchanged = ticketRepository.findById(ticket.getId()).orElseThrow();
+        assertThat(unchanged.getStatus()).isEqualTo(TicketStatus.DONE);
+        assertThat(unchanged.getAssignee()).isNotNull();
     }
 
     @Test

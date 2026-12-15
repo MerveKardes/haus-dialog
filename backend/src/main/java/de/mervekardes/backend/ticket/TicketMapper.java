@@ -19,7 +19,8 @@ public class TicketMapper {
                 ticket.getCreatedAt(),
                 ticket.getUpdatedAt(),
                 ticket.getAssignee() == null ? null : CraftsmanResponse.from(ticket.getAssignee()),
-                ticket.getAssignedAt()
+                ticket.getAssignedAt(),
+                ticket.getDoneAt()
         );
     }
 
