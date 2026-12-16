@@ -1,9 +1,6 @@
 package de.mervekardes.backend.ticket;
 
-import de.mervekardes.backend.ticket.dto.AssignTicketRequest;
-import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
-import de.mervekardes.backend.ticket.dto.TicketResponse;
-import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
+import de.mervekardes.backend.ticket.dto.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -50,5 +47,12 @@ public class TicketController {
     @PatchMapping("/{id}/assignee")
     public TicketResponse assignCraftsman(@PathVariable Long id, @Valid @RequestBody AssignTicketRequest request) {
         return ticketService.assignCraftsman(id, request);
+    }
+
+    @PutMapping("/{id}/appointment-proposals")
+    public TicketResponse proposeAppointments(@PathVariable Long id,
+                                              @Valid @RequestBody ProposeAppointmentsRequest request,
+                                              Authentication authentication) {
+        return ticketService.proposeAppointments(authentication.getName(), id, request);
     }
 }

@@ -17,13 +17,16 @@ import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static de.mervekardes.backend.security.CsrfTestSupport.csrfCookieAndHeader;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -315,6 +318,9 @@ class TicketControllerIntegrationTest {
         ticket.setAppointmentFrom(assignedAt.plusSeconds(86_400));
         ticket.setAppointmentTo(assignedAt.plusSeconds(97_200));
         ticket.setDoneAt(assignedAt.plusSeconds(100_000));
+        Instant proposalStart = Instant.now().plus(Duration.ofDays(3));
+        ticket.getProposals().add(
+                new AppointmentProposal(ticket, proposalStart, proposalStart.plus(Duration.ofHours(3))));
         ticketRepository.save(ticket);
 
         mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
@@ -326,7 +332,8 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.assignee").isEmpty())
                 .andExpect(jsonPath("$.assignedAt").isEmpty())
-                .andExpect(jsonPath("$.doneAt").isEmpty());
+                .andExpect(jsonPath("$.doneAt").isEmpty())
+                .andExpect(jsonPath("$.proposals").isEmpty());
 
         Ticket updated = ticketRepository.findById(ticket.getId()).orElseThrow();
         assertThat(updated.getAssignee()).isNull();
@@ -499,6 +506,147 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.code").value("TICKET_NOT_FOUND"));
     }
 
+    // PUT /api/tickets/{id}/appointment-proposals
+
+    @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void proposeAppointments_asAssignedCraftsman_returnsTicketWithProposals() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+        Instant first = daysFromNow(2);
+        Instant second = daysFromNow(3);
+
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(proposalsJson(first, second)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appointmentFrom").isEmpty())
+                .andExpect(jsonPath("$.proposals.length()").value(2))
+                .andExpect(jsonPath("$.proposals[0].id").isNumber())
+                .andExpect(jsonPath("$.proposals[0].appointmentFrom").value(first.toString()))
+                .andExpect(jsonPath("$.proposals[1].appointmentTo").value(second.plus(Duration.ofHours(3)).toString()));
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposals.length()").value(2));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void proposeAppointments_again_replacesOldProposalsAndConfirmedAppointment() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+        ticket.setAppointmentFrom(daysFromNow(1));
+        ticket.setAppointmentTo(daysFromNow(1).plus(Duration.ofHours(3)));
+        ticketRepository.save(ticket);
+        proposeAsCurrentUser(ticket, daysFromNow(2), daysFromNow(3));
+        Instant newProposal = daysFromNow(4);
+
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(proposalsJson(newProposal)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.appointmentFrom").isEmpty())
+                .andExpect(jsonPath("$.appointmentTo").isEmpty())
+                .andExpect(jsonPath("$.proposals.length()").value(1))
+                .andExpect(jsonPath("$.proposals[0].appointmentFrom").value(newProposal.toString()));
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(jsonPath("$.proposals.length()").value(1));
+    }
+
+    @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void proposeAppointments_overlappingConfirmedAppointmentElsewhere_returns400() throws Exception {
+        Instant booked = daysFromNow(2);
+        Ticket other = assign(saveTicket("Heizung kalt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+        other.setAppointmentFrom(booked);
+        other.setAppointmentTo(booked.plus(Duration.ofHours(3)));
+        ticketRepository.save(other);
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(proposalsJson(booked.plus(Duration.ofHours(1)))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("APPOINTMENT_SLOT_TAKEN"));
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(jsonPath("$.proposals").isEmpty());
+    }
+
+    @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void proposeAppointments_rightAfterConfirmedAppointmentElsewhere_returns200() throws Exception {
+        Instant booked = daysFromNow(2);
+        Ticket other = assign(saveTicket("Heizung kalt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+        other.setAppointmentFrom(booked);
+        other.setAppointmentTo(booked.plus(Duration.ofHours(3)));
+        ticketRepository.save(other);
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(proposalsJson(booked.plus(Duration.ofHours(3)))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.proposals.length()").value(1));
+    }
+
+    @Test
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void proposeAppointments_inThePast_returns400() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(proposalsJson(daysFromNow(-1))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("APPOINTMENT_IN_PAST"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void proposeAppointments_onOpenTicket_returns400() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(proposalsJson(daysFromNow(2))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("TICKET_NOT_IN_PROGRESS"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', textBlock = """
+            empty list         | { "proposals": [] }
+            missing list       | {}
+            four windows       | { "proposals": [W, W, W, W] }
+            missing end        | { "proposals": [{ "appointmentFrom": "2099-01-01T08:00:00Z" }] }
+            null window        | { "proposals": [null] }
+            """)
+    @WithMockUser(username = CRAFTSMAN, roles = "CRAFTSMAN")
+    void proposeAppointments_withInvalidBody_returns400ValidationFailed(String name, String body) throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+        String window = """
+                { "appointmentFrom": "2099-01-01T08:00:00Z", "appointmentTo": "2099-01-01T11:00:00Z" }""";
+
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body.replace("W", window)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    }
+
+    @Test
+    @WithMockUser(username = OTHER_CRAFTSMAN, roles = "CRAFTSMAN")
+    void proposeAppointments_asUnassignedCraftsman_returns403() throws Exception {
+        Ticket ticket = assign(saveTicket("Fenster kaputt", TicketStatus.IN_PROGRESS), CRAFTSMAN);
+
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(proposalsJson(daysFromNow(2))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TICKET_ACCESS_DENIED"));
+    }
+
     // Without login
 
     @ParameterizedTest(name = "{0} {1} -> 401")
@@ -508,6 +656,7 @@ class TicketControllerIntegrationTest {
             POST  | /api/tickets
             PATCH | /api/tickets/1/status
             PATCH | /api/tickets/1/assignee
+            PUT   | /api/tickets/1/appointment-proposals
             """)
     @WithAnonymousUser
     void ticketEndpoint_withoutLogin_returns401(String method, String url) throws Exception {
@@ -516,6 +665,29 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
         assertThat(ticketRepository.count()).isZero();
+    }
+
+    private void proposeAsCurrentUser(Ticket ticket, Instant... starts) throws Exception {
+        mockMvc.perform(put("/api/tickets/{id}/appointment-proposals", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(proposalsJson(starts)))
+                .andExpect(status().isOk());
+    }
+
+    private static String proposalsJson(Instant... starts) {
+        StringBuilder windows = new StringBuilder();
+        for (Instant start : starts) {
+            if (!windows.isEmpty()) {
+                windows.append(", ");
+            }
+            windows.append("{ \"appointmentFrom\": \"").append(start)
+                    .append("\", \"appointmentTo\": \"").append(start.plus(Duration.ofHours(3))).append("\" }");
+        }
+        return "{ \"proposals\": [" + windows + "] }";
+    }
+
+    private static Instant daysFromNow(int days) {
+        return Instant.now().truncatedTo(ChronoUnit.HOURS).plus(Duration.ofDays(days));
     }
 
     private Ticket saveTicket(String title, TicketStatus status) {

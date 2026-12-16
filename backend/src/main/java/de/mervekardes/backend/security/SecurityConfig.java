@@ -59,6 +59,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/tickets/*/appointment")
                         .hasAnyRole(MANAGER, CRAFTSMAN)
 
+                        .requestMatchers(HttpMethod.PUT, "/api/tickets/*/appointment-proposals")
+                        .hasAnyRole(MANAGER, CRAFTSMAN)
+
                         .requestMatchers(HttpMethod.POST, "/api/tickets/*/comments")
                         .hasAnyRole(TENANT, MANAGER, CRAFTSMAN)
 

@@ -11,6 +11,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 import static jakarta.persistence.FetchType.LAZY;
 
@@ -41,6 +43,10 @@ public class Ticket {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private TicketStatus status;
+
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("appointmentFrom")
+    private List<AppointmentProposal> proposals = new ArrayList<>();
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

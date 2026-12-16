@@ -5,8 +5,10 @@ import de.mervekardes.backend.building.Building;
 import de.mervekardes.backend.common.exception.BadRequestException;
 import de.mervekardes.backend.common.exception.ForbiddenException;
 import de.mervekardes.backend.common.exception.NotFoundException;
+import de.mervekardes.backend.ticket.dto.AppointmentWindow;
 import de.mervekardes.backend.ticket.dto.AssignTicketRequest;
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
+import de.mervekardes.backend.ticket.dto.ProposeAppointmentsRequest;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
 import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
 import de.mervekardes.backend.user.AppUser;
@@ -18,11 +20,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -30,6 +35,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -413,6 +419,7 @@ class TicketServiceTest {
         ticket.setAppointmentFrom(NOW.minusSeconds(90_000));
         ticket.setAppointmentTo(NOW.minusSeconds(82_800));
         ticket.setDoneAt(NOW.minusSeconds(3_600));
+        addProposal(ticket, NOW.plusSeconds(86_400));
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
         when(ticketRepository.save(ticket)).thenReturn(ticket);
 
@@ -426,6 +433,7 @@ class TicketServiceTest {
         assertThat(ticket.getAppointmentFrom()).isNull();
         assertThat(ticket.getAppointmentTo()).isNull();
         assertThat(ticket.getDoneAt()).isNull();
+        assertThat(ticket.getProposals()).isEmpty();
     }
 
     @Test
@@ -483,6 +491,7 @@ class TicketServiceTest {
         ticket.setAssignedAt(NOW.minusSeconds(86_400));
         ticket.setAppointmentFrom(NOW.plusSeconds(3_600));
         ticket.setAppointmentTo(NOW.plusSeconds(7_200));
+        addProposal(ticket, NOW.plusSeconds(86_400));
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
         when(appUserRepository.findById(4L)).thenReturn(Optional.of(otherCraftsman));
         when(ticketRepository.save(ticket)).thenReturn(ticket);
@@ -494,6 +503,7 @@ class TicketServiceTest {
         assertThat(ticket.getAssignedAt()).isEqualTo(NOW);
         assertThat(ticket.getAppointmentFrom()).isNull();
         assertThat(ticket.getAppointmentTo()).isNull();
+        assertThat(ticket.getProposals()).isEmpty();
     }
 
     @Test
@@ -561,6 +571,171 @@ class TicketServiceTest {
         verify(ticketRepository, never()).save(any());
     }
 
+    // proposeAppointments
+
+    @Test
+    void proposeAppointments_asAssignedCraftsman_replacesProposalsAndClearsAppointment() {
+        loggedIn(craftsman);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        ticket.setAppointmentFrom(NOW.plus(Duration.ofDays(1)));
+        ticket.setAppointmentTo(NOW.plus(Duration.ofDays(1)).plus(Duration.ofHours(3)));
+        addProposal(ticket, NOW.plus(Duration.ofDays(5)));
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        AppointmentWindow first = window(Duration.ofDays(2));
+        AppointmentWindow second = window(Duration.ofDays(3));
+
+        TicketResponse result = ticketService.proposeAppointments(
+                craftsman.getEmail(), 1L, new ProposeAppointmentsRequest(List.of(first, second)));
+
+        assertThat(ticket.getProposals())
+                .extracting(AppointmentProposal::getAppointmentFrom, AppointmentProposal::getAppointmentTo)
+                .containsExactly(
+                        tuple(first.appointmentFrom(), first.appointmentTo()),
+                        tuple(second.appointmentFrom(), second.appointmentTo()));
+        assertThat(ticket.getProposals()).allSatisfy(proposal -> assertThat(proposal.getTicket()).isSameAs(ticket));
+        assertThat(ticket.getAppointmentFrom()).isNull();
+        assertThat(ticket.getAppointmentTo()).isNull();
+        assertThat(result.proposals()).hasSize(2);
+        assertThat(result.appointmentFrom()).isNull();
+    }
+
+    @Test
+    void proposeAppointments_asManager_checksTheAssignedCraftsmansCalendar() {
+        loggedIn(manager);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        AppointmentWindow window = window(Duration.ofDays(2));
+
+        ticketService.proposeAppointments(manager.getEmail(), 1L, new ProposeAppointmentsRequest(List.of(window)));
+
+        verify(ticketRepository).existsByAssigneeAndIdNotAndAppointmentFromBeforeAndAppointmentToAfter(
+                craftsman, 1L, window.appointmentTo(), window.appointmentFrom());
+        assertThat(ticket.getProposals()).hasSize(1);
+    }
+
+    @Test
+    void proposeAppointments_startingExactlyNow_isAccepted() {
+        loggedIn(craftsman);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        AppointmentWindow window = new AppointmentWindow(NOW, NOW.plus(Duration.ofHours(3)));
+
+        ticketService.proposeAppointments(craftsman.getEmail(), 1L, new ProposeAppointmentsRequest(List.of(window)));
+
+        assertThat(ticket.getProposals()).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = TicketStatus.class, names = {"OPEN", "DONE"})
+    void proposeAppointments_whenNotInProgress_throwsBadRequestAndDoesNotSave(TicketStatus status) {
+        loggedIn(manager);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        ticket.setStatus(status);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        ProposeAppointmentsRequest request = new ProposeAppointmentsRequest(List.of(window(Duration.ofDays(2))));
+
+        assertThatThrownBy(() -> ticketService.proposeAppointments(manager.getEmail(), 1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "TICKET_NOT_IN_PROGRESS");
+        assertThat(ticket.getProposals()).isEmpty();
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {0, -60})
+    void proposeAppointments_whenEndIsNotAfterStart_throwsBadRequest(long minutesAfterStart) {
+        loggedIn(craftsman);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        Instant start = NOW.plus(Duration.ofDays(2));
+        ProposeAppointmentsRequest request = new ProposeAppointmentsRequest(
+                List.of(new AppointmentWindow(start, start.plus(Duration.ofMinutes(minutesAfterStart)))));
+
+        assertThatThrownBy(() -> ticketService.proposeAppointments(craftsman.getEmail(), 1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_APPOINTMENT_WINDOW");
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void proposeAppointments_whenWindowIsInThePast_throwsBadRequest() {
+        loggedIn(craftsman);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        ProposeAppointmentsRequest request = new ProposeAppointmentsRequest(
+                List.of(new AppointmentWindow(NOW.minus(Duration.ofHours(1)), NOW.plus(Duration.ofHours(2)))));
+
+        assertThatThrownBy(() -> ticketService.proposeAppointments(craftsman.getEmail(), 1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "APPOINTMENT_IN_PAST");
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void proposeAppointments_whenCraftsmanIsBookedElsewhere_throwsBadRequest() {
+        loggedIn(craftsman);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        AppointmentWindow window = window(Duration.ofDays(2));
+        when(ticketRepository.existsByAssigneeAndIdNotAndAppointmentFromBeforeAndAppointmentToAfter(
+                craftsman, 1L, window.appointmentTo(), window.appointmentFrom())).thenReturn(true);
+        ProposeAppointmentsRequest request = new ProposeAppointmentsRequest(List.of(window));
+
+        assertThatThrownBy(() -> ticketService.proposeAppointments(craftsman.getEmail(), 1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "APPOINTMENT_SLOT_TAKEN");
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void proposeAppointments_whenOneWindowIsInvalid_keepsExistingAppointmentAndProposals() {
+        loggedIn(craftsman);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        Instant confirmedFrom = NOW.plus(Duration.ofDays(1));
+        ticket.setAppointmentFrom(confirmedFrom);
+        ticket.setAppointmentTo(confirmedFrom.plus(Duration.ofHours(3)));
+        addProposal(ticket, NOW.plus(Duration.ofDays(5)));
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        Instant start = NOW.plus(Duration.ofDays(3));
+        ProposeAppointmentsRequest request = new ProposeAppointmentsRequest(List.of(
+                window(Duration.ofDays(2)),
+                new AppointmentWindow(start, start.minus(Duration.ofHours(1)))));
+
+        assertThatThrownBy(() -> ticketService.proposeAppointments(craftsman.getEmail(), 1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "INVALID_APPOINTMENT_WINDOW");
+        assertThat(ticket.getAppointmentFrom()).isEqualTo(confirmedFrom);
+        assertThat(ticket.getProposals()).hasSize(1);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void proposeAppointments_asUnassignedCraftsman_throwsForbiddenAndDoesNotSave() {
+        loggedIn(otherCraftsman);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        ProposeAppointmentsRequest request = new ProposeAppointmentsRequest(List.of(window(Duration.ofDays(2))));
+
+        assertThatThrownBy(() -> ticketService.proposeAppointments(otherCraftsman.getEmail(), 1L, request))
+                .isInstanceOf(ForbiddenException.class);
+        assertThat(ticket.getProposals()).isEmpty();
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void proposeAppointments_whenTicketDoesNotExist_throwsNotFoundException() {
+        loggedIn(craftsman);
+        when(ticketRepository.findById(99L)).thenReturn(Optional.empty());
+        ProposeAppointmentsRequest request = new ProposeAppointmentsRequest(List.of(window(Duration.ofDays(2))));
+
+        assertThatThrownBy(() -> ticketService.proposeAppointments(craftsman.getEmail(), 99L, request))
+                .isInstanceOf(NotFoundException.class);
+        verify(ticketRepository, never()).save(any());
+    }
+
     private void loggedIn(AppUser user) {
         when(appUserRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
     }
@@ -571,6 +746,23 @@ class TicketServiceTest {
             case CRAFTSMAN -> craftsman;
             case MANAGER -> manager;
         };
+    }
+
+    private Ticket inProgressTicketAssignedTo(AppUser assignee) {
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setStatus(TicketStatus.IN_PROGRESS);
+        ticket.setAssignee(assignee);
+        ticket.setAssignedAt(NOW.minus(Duration.ofDays(1)));
+        return ticket;
+    }
+
+    private static AppointmentWindow window(Duration fromNow) {
+        Instant start = NOW.plus(fromNow);
+        return new AppointmentWindow(start, start.plus(Duration.ofHours(3)));
+    }
+
+    private static void addProposal(Ticket ticket, Instant start) {
+        ticket.getProposals().add(new AppointmentProposal(ticket, start, start.plus(Duration.ofHours(3))));
     }
 
     private static AppUser withId(Long id, AppUser user) {

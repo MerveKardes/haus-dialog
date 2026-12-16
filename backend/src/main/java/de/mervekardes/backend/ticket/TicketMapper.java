@@ -1,5 +1,6 @@
 package de.mervekardes.backend.ticket;
 
+import de.mervekardes.backend.ticket.dto.AppointmentProposalResponse;
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
 import de.mervekardes.backend.user.dto.CraftsmanResponse;
@@ -20,7 +21,10 @@ public class TicketMapper {
                 ticket.getUpdatedAt(),
                 ticket.getAssignee() == null ? null : CraftsmanResponse.from(ticket.getAssignee()),
                 ticket.getAssignedAt(),
-                ticket.getDoneAt()
+                ticket.getDoneAt(),
+                ticket.getAppointmentFrom(),
+                ticket.getAppointmentTo(),
+                ticket.getProposals().stream().map(AppointmentProposalResponse::from).toList()
         );
     }
 

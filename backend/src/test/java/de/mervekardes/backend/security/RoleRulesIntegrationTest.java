@@ -38,6 +38,7 @@ class RoleRulesIntegrationTest {
             CRAFTSMAN | PATCH  | /api/tickets/1/assignee
             TENANT    | PATCH  | /api/tickets/1/status
             TENANT    | PATCH  | /api/tickets/1/appointment
+            TENANT    | PUT    | /api/tickets/1/appointment-proposals
             TENANT    | GET    | /api/craftsmen
             CRAFTSMAN | GET    | /api/craftsmen
             CRAFTSMAN | GET    | /api/announcements
@@ -90,6 +91,8 @@ class RoleRulesIntegrationTest {
             CRAFTSMAN | PATCH  | /api/tickets/1/status
             MANAGER   | PATCH  | /api/tickets/1/appointment
             CRAFTSMAN | PATCH  | /api/tickets/1/appointment
+            MANAGER   | PUT    | /api/tickets/1/appointment-proposals
+            CRAFTSMAN | PUT    | /api/tickets/1/appointment-proposals
             TENANT    | GET    | /api/tickets/1/comments
             MANAGER   | GET    | /api/tickets/1/comments
             CRAFTSMAN | GET    | /api/tickets/1/comments
