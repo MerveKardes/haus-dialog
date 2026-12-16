@@ -55,4 +55,11 @@ public class TicketController {
                                               Authentication authentication) {
         return ticketService.proposeAppointments(authentication.getName(), id, request);
     }
+
+    @PatchMapping("/{id}/appointment")
+    public TicketResponse pickAppointment(@PathVariable Long id,
+                                          @Valid @RequestBody PickAppointmentRequest request,
+                                          Authentication authentication) {
+        return ticketService.pickAppointment(authentication.getName(), id, request);
+    }
 }

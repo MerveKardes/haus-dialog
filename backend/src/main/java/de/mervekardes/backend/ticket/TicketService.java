@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +29,7 @@ public class TicketService {
     private static final String INVALID_APPOINTMENT_WINDOW = "INVALID_APPOINTMENT_WINDOW";
     private static final String APPOINTMENT_IN_PAST = "APPOINTMENT_IN_PAST";
     private static final String APPOINTMENT_SLOT_TAKEN = "APPOINTMENT_SLOT_TAKEN";
+    private static final String PROPOSAL_NOT_FOUND = "PROPOSAL_NOT_FOUND";
 
     private final TicketRepository ticketRepository;
     private final AppUserRepository appUserRepository;
@@ -133,7 +135,7 @@ public class TicketService {
         }
 
         for (AppointmentWindow window : request.proposals()) {
-            validateWindow(ticket, window);
+            validateWindow(ticket, window.appointmentFrom(), window.appointmentTo());
         }
 
         clearAppointment(ticket);
@@ -141,6 +143,30 @@ public class TicketService {
             ticket.getProposals().add(
                     new AppointmentProposal(ticket, window.appointmentFrom(), window.appointmentTo()));
         }
+
+        return ticketMapper.toResponse(ticketRepository.save(ticket));
+    }
+
+    public TicketResponse pickAppointment(String email, Long id, PickAppointmentRequest request) {
+        AppUser currentUser = findUser(email);
+        Ticket ticket = findTicket(id);
+        checkTicketAccess(ticket, currentUser);
+
+        if (ticket.getStatus() != TicketStatus.IN_PROGRESS) {
+            throw new BadRequestException(TICKET_NOT_IN_PROGRESS, "Ticket " + id + " is not in progress");
+        }
+
+        AppointmentProposal proposal = ticket.getProposals().stream()
+                .filter(p -> Objects.equals(p.getId(), request.proposalId()))
+                .findFirst()
+                .orElseThrow(() -> new BadRequestException(PROPOSAL_NOT_FOUND,
+                        "Proposal " + request.proposalId() + " does not belong to ticket " + id));
+
+        validateWindow(ticket, proposal.getAppointmentFrom(), proposal.getAppointmentTo());
+
+        ticket.setAppointmentFrom(proposal.getAppointmentFrom());
+        ticket.setAppointmentTo(proposal.getAppointmentTo());
+        ticket.getProposals().clear();
 
         return ticketMapper.toResponse(ticketRepository.save(ticket));
     }
@@ -202,19 +228,19 @@ public class TicketService {
         clearAppointment(ticket);
     }
 
-    private void validateWindow(Ticket ticket, AppointmentWindow window) {
-        if (!window.appointmentTo().isAfter(window.appointmentFrom())) {
+    private void validateWindow(Ticket ticket, Instant from, Instant to) {
+        if (!to.isAfter(from)) {
             throw new BadRequestException(INVALID_APPOINTMENT_WINDOW,
                     "Appointment end must be after its start");
         }
 
-        if (window.appointmentFrom().isBefore(Instant.now(clock))) {
+        if (from.isBefore(Instant.now(clock))) {
             throw new BadRequestException(APPOINTMENT_IN_PAST,
                     "Appointment must not be in the past");
         }
 
         if (ticketRepository.existsByAssigneeAndIdNotAndAppointmentFromBeforeAndAppointmentToAfter(
-                ticket.getAssignee(), ticket.getId(), window.appointmentTo(), window.appointmentFrom())) {
+                ticket.getAssignee(), ticket.getId(), to, from)) {
             throw new BadRequestException(APPOINTMENT_SLOT_TAKEN,
                     "The craftsman already has an appointment in this window");
         }
