@@ -77,4 +77,39 @@ class TicketRepositoryTest {
         assertThat(found.getAssignee()).isNull();
         assertThat(found.getStatus()).isEqualTo(TicketStatus.OPEN);
     }
+
+    @Test
+    void existsOverlappingAppointment_findsOnlyOverlapsOfTheSameCraftsmanOnOtherTickets() {
+        AppUser glazier = entityManager.persist(AppUser.craftsman(
+                "info@glaserei-schmidt.de", "hash", "Max Schmidt", "Glaserei Schmidt", Trade.GLAZIER));
+        AppUser plumber = entityManager.persist(AppUser.craftsman(
+                "info@sanitaer-yilmaz.de", "hash", "Emre Yılmaz", "Sanitär Yılmaz", Trade.PLUMBER));
+        Instant nine = Instant.parse("2026-12-17T08:00:00Z");
+        Instant twelve = Instant.parse("2026-12-17T11:00:00Z");
+        Ticket booked = bookedTicket(glazier, nine, twelve);
+        Ticket current = bookedTicket(glazier, null, null);
+        entityManager.flush();
+
+        assertThat(overlaps(glazier, current, nine.plusSeconds(3_600), twelve.plusSeconds(3_600))).isTrue();
+        assertThat(overlaps(glazier, current, nine.minusSeconds(3_600), twelve.plusSeconds(3_600))).isTrue();
+        assertThat(overlaps(glazier, current, twelve, twelve.plusSeconds(10_800))).isFalse();
+        assertThat(overlaps(glazier, current, nine.minusSeconds(7_200), nine)).isFalse();
+        assertThat(overlaps(plumber, current, nine, twelve)).isFalse();
+        assertThat(overlaps(glazier, booked, nine, twelve)).isFalse();
+    }
+
+    private boolean overlaps(AppUser craftsman, Ticket current, Instant from, Instant to) {
+        return ticketRepository.existsByAssigneeAndIdNotAndAppointmentFromBeforeAndAppointmentToAfter(
+                craftsman, current.getId(), to, from);
+    }
+
+    private Ticket bookedTicket(AppUser craftsman, Instant from, Instant to) {
+        Ticket ticket = new Ticket("Fenster kaputt", "Glas hat einen Riss",
+                TicketCategory.WINDOWS_DOORS, TicketLocation.APARTMENT);
+        ticket.setStatus(TicketStatus.IN_PROGRESS);
+        ticket.setAssignee(craftsman);
+        ticket.setAppointmentFrom(from);
+        ticket.setAppointmentTo(to);
+        return entityManager.persist(ticket);
+    }
 }

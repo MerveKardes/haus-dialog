@@ -6,6 +6,7 @@ import de.mervekardes.backend.ticket.TicketStatus;
 import de.mervekardes.backend.user.dto.CraftsmanResponse;
 
 import java.time.Instant;
+import java.util.List;
 
 public record TicketResponse(
         Long id,
@@ -17,6 +18,10 @@ public record TicketResponse(
         Instant createdAt,
         Instant updatedAt,
         CraftsmanResponse assignee,
-        Instant assignedAt
+        Instant assignedAt,
+        Instant doneAt,
+        Instant appointmentFrom,
+        Instant appointmentTo,
+        List<AppointmentProposalResponse> proposals
 ) {
 }

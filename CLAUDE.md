@@ -27,9 +27,9 @@ This file is the source of truth for all decisions. The look of the app follows 
 
 | Role | Who | Can do |
 | --- | --- | --- |
-| `TENANT` (Mieter) | lives in one apartment | report damage, see and comment on own tickets, edit own ticket while `OPEN`, read board, write neighborhood posts, see own rent account, send a payment question |
+| `TENANT` (Mieter) | lives in one apartment | report damage, see and comment on own tickets, edit own ticket while `OPEN`, pick one of the proposed appointment windows, read board, write neighborhood posts, see own rent account, send a payment question |
 | `MANAGER` (Hausverwaltung) | property management | see and filter all tickets, assign tickets to craftsmen, change status, publish announcements, moderate posts, create rent charges, book payments |
-| `CRAFTSMAN` (Handwerker) | external company, e.g. glazier, plumber, electrician | see **only tickets assigned to them**, set an appointment, comment, mark a ticket as done |
+| `CRAFTSMAN` (Handwerker) | external company, e.g. glazier, plumber, electrician | see **only tickets assigned to them**, propose appointment windows, comment, mark a ticket as done |
 
 Craftsmen never see rent data, neighborhood posts or tickets that are not assigned to them.
 
@@ -40,8 +40,13 @@ OPEN ──(manager assigns craftsman)──> IN_PROGRESS ──(craftsman or ma
 ```
 
 - Assigning a craftsman sets the status to `IN_PROGRESS` and sets `assigned_at`.
-- The craftsman sets the appointment as a time window (`appointment_from`, `appointment_to`; the UI offers slots like 8–10, 9–12, 12–15, 15–18 Uhr); the tenant sees "Handwerker: Glaserei, Termin Do. 9–12 Uhr". `appointment_to` must be after `appointment_from`, and the window must not be in the past.
-- Only the assigned craftsman or a manager may set `DONE`; this sets `done_at`. A manager may reopen a ticket (`DONE` → `OPEN`), which clears `assignee_id`, `assigned_at`, `done_at` and the appointment.
+- Appointments are agreed in two steps, so the tenant is at home:
+  1. While the ticket is `IN_PROGRESS`, the assigned craftsman (or a manager) proposes 1–3 time windows (`PUT /api/tickets/{id}/appointment-proposals`; the UI offers slots like 8–10, 9–12, 12–15, 15–18 Uhr). In each window `appointment_to` must be after `appointment_from`, and it must not be in the past. New proposals replace the old ones and clear a confirmed appointment.
+  2. The tenant who reported the ticket picks one (`PATCH /api/tickets/{id}/appointment` with `proposalId`). It is copied into `appointment_from` / `appointment_to` and the proposals are deleted. The tenant then sees "Handwerker: Glaserei, Termin Do. 9–12 Uhr".
+  - If no window fits, the tenant writes a comment and the craftsman sends new proposals; there is no separate "reject" step.
+  - A proposal is not a reservation. To avoid double bookings, a window that overlaps a confirmed appointment of the same craftsman on another ticket is rejected with 400 `APPOINTMENT_SLOT_TAKEN`, both when proposing and when the tenant picks (two windows overlap if each starts before the other ends).
+  - A full availability calendar for craftsmen is deliberately out of scope: they are external companies with their own calendars.
+- Only the assigned craftsman or a manager may set `DONE`; this sets `done_at`. `PAYMENT` tickets are never assigned, so a manager closes them directly (`OPEN` → `DONE`). A manager may reopen a ticket (`DONE` → `OPEN`), which clears `assignee_id`, `assigned_at`, `done_at`, the appointment and its proposals. Assigning a different craftsman also clears the appointment and its proposals.
 - The tenant's progress bar ("Gemeldet · 24.11. → In Bearbeitung · 25.11. → Erledigt") uses `created_at`, `assigned_at` and `done_at`.
 - Invalid transitions return 400.
 - A tenant or craftsman opening a ticket that is not theirs (or not assigned to them) gets 403 `TICKET_ACCESS_DENIED`, not 404; this matches the 403 for editing a foreign ticket.
@@ -87,6 +92,7 @@ haus-dialog/          IntelliJ project (empty project with two modules), Git roo
 - `app_users` (id, email unique, password_hash, full_name, role, apartment_id FK nullable, company_name nullable, trade nullable)
   - tenants have `apartment_id`; craftsmen have `company_name` and `trade`; managers have neither
 - `tickets` (id, title, description, category, location, status, created_by FK, apartment_id FK nullable, assignee_id FK nullable → craftsman, appointment_from nullable, appointment_to nullable, assigned_at nullable, done_at nullable, created_at, updated_at)
+- `appointment_proposals` (id, ticket_id FK, appointment_from, appointment_to)
 - `ticket_comments` (id, ticket_id FK, author_id FK, body, created_at)
 - `announcements` (id, title, body, category, event_date, building_id FK nullable = whole complex, author_id FK, created_at)
 - `posts` (id, title, body, type, closed, author_display, author_id FK, created_at)
@@ -136,7 +142,8 @@ The Kita is run by a separate provider (Träger), not by the property management
 | PUT | `/api/tickets/{id}` | owner (tenant), only while `OPEN` |
 | PATCH | `/api/tickets/{id}/status` | manager, assigned craftsman (only `DONE`) |
 | PATCH | `/api/tickets/{id}/assignee` | manager |
-| PATCH | `/api/tickets/{id}/appointment` | assigned craftsman, manager |
+| PUT | `/api/tickets/{id}/appointment-proposals` | assigned craftsman, manager |
+| PATCH | `/api/tickets/{id}/appointment` (picks a proposal) | owner (tenant) |
 | GET, POST | `/api/tickets/{id}/comments` | owner, assigned craftsman, manager |
 | GET | `/api/craftsmen?trade=` | manager |
 | POST | `/api/auth/login`, `/api/auth/logout`; GET `/api/auth/me` | all |
@@ -171,7 +178,7 @@ Routes (German URLs):
 | `/login` | Login | all |
 | `/` | Dashboard (content per role) | all |
 | `/meldungen`, `/meldungen/neu`, `/meldungen/:id` | Tickets | tenant, manager |
-| `/auftraege`, `/auftraege/:id` | Assigned jobs: appointment, comments, "erledigt" | craftsman |
+| `/auftraege`, `/auftraege/:id` | Assigned jobs: appointment proposals, comments, "erledigt" | craftsman |
 | `/aushang`, `/aushang/neu` | Board; form for manager | tenant, manager |
 | `/hinweise`, `/hinweise/:id` | Neighborhood posts | tenant, manager |
 | `/mietkonto` | Rent account | tenant |
@@ -208,6 +215,7 @@ Routes (German URLs):
 - **Waste collection box** ("Müllabfuhr diese Woche", bin spot): not in the MVP; the tenant dashboard shows "Demnächst" announcements there instead. See "If time allows".
 - **Post author label:** the mockup shows only "Haus 12"; the app follows the `authorLabel` rules above (shortest form is "Haus 12 · Whg. 2C").
 - **Font:** the mockups use Space Grotesk and Inter; the app uses Manrope everywhere for a cleaner, more modern look.
+- **Appointment:** the mockups show one fixed appointment; in the app the craftsman proposes up to three windows and the tenant picks one (see "Ticket workflow").
 - **Payment tickets** in the manager table show the category ("Zahlung") in the location column because they have no physical location.
 
 ## 5-week plan
@@ -232,7 +240,8 @@ Routes (German URLs):
 
 ### Week 3 – Ticket workflow with craftsmen
 - [ ] Manager: list of all tickets with filters (building, location, status), assign craftsman (`/assignee`, `/api/craftsmen`)
-- [ ] Craftsman: `/auftraege` list and detail, set appointment, mark as done
+- [ ] Craftsman: `/auftraege` list and detail, propose appointment windows, mark as done
+- [ ] Tenant picks one of the proposed appointment windows
 - [ ] Status transition rules in the service (400 on invalid transitions)
 - [ ] `TicketComment` + shared `CommentThread` component (tenant, manager, craftsman)
 - [ ] Tenant detail page shows assigned company, appointment window and progress bar (`assigned_at`, `done_at`)

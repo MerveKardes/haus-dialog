@@ -3,10 +3,7 @@ package de.mervekardes.backend.ticket;
 import de.mervekardes.backend.common.exception.BadRequestException;
 import de.mervekardes.backend.common.exception.ForbiddenException;
 import de.mervekardes.backend.common.exception.NotFoundException;
-import de.mervekardes.backend.ticket.dto.AssignTicketRequest;
-import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
-import de.mervekardes.backend.ticket.dto.TicketResponse;
-import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
+import de.mervekardes.backend.ticket.dto.*;
 import de.mervekardes.backend.user.AppUser;
 import de.mervekardes.backend.user.AppUserRepository;
 import de.mervekardes.backend.user.Role;
@@ -16,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +25,11 @@ public class TicketService {
     private static final String PAYMENT_TICKET_NOT_ASSIGNABLE = "PAYMENT_TICKET_NOT_ASSIGNABLE";
     private static final String INVALID_STATUS_TRANSITION = "INVALID_STATUS_TRANSITION";
     private static final String INVALID_ASSIGNEE = "INVALID_ASSIGNEE";
+    private static final String TICKET_NOT_IN_PROGRESS = "TICKET_NOT_IN_PROGRESS";
+    private static final String INVALID_APPOINTMENT_WINDOW = "INVALID_APPOINTMENT_WINDOW";
+    private static final String APPOINTMENT_IN_PAST = "APPOINTMENT_IN_PAST";
+    private static final String APPOINTMENT_SLOT_TAKEN = "APPOINTMENT_SLOT_TAKEN";
+    private static final String PROPOSAL_NOT_FOUND = "PROPOSAL_NOT_FOUND";
 
     private final TicketRepository ticketRepository;
     private final AppUserRepository appUserRepository;
@@ -82,7 +85,19 @@ public class TicketService {
 
         checkTicketAccess(ticket, currentUser);
 
-        ticket.setStatus(request.status());
+        TicketStatus targetStatus = request.status();
+
+        if (!isAllowedTransition(ticket, targetStatus, currentUser.getRole())) {
+            throw new BadRequestException(INVALID_STATUS_TRANSITION,
+                    "Ticket " + id + " cannot change from " + ticket.getStatus() + " to " + targetStatus);
+        }
+
+        if (targetStatus == TicketStatus.DONE) {
+            markDone(ticket);
+        } else {
+            reopen(ticket);
+        }
+
         return ticketMapper.toResponse(ticketRepository.save(ticket));
     }
 
@@ -104,8 +119,54 @@ public class TicketService {
         ticket.setAssignee(craftsman);
         ticket.setStatus(TicketStatus.IN_PROGRESS);
         ticket.setAssignedAt(Instant.now(clock));
-        ticket.setAppointmentFrom(null);
-        ticket.setAppointmentTo(null);
+        clearAppointment(ticket);
+
+        return ticketMapper.toResponse(ticketRepository.save(ticket));
+    }
+
+    public TicketResponse proposeAppointments(String email, Long id, ProposeAppointmentsRequest request) {
+        AppUser currentUser = findUser(email);
+        Ticket ticket = findTicket(id);
+
+        checkTicketAccess(ticket, currentUser);
+
+        if (ticket.getStatus() != TicketStatus.IN_PROGRESS) {
+            throw new BadRequestException(TICKET_NOT_IN_PROGRESS, "Ticket " + id + " is not in progress");
+        }
+
+        for (AppointmentWindow window : request.proposals()) {
+            validateWindow(ticket, window.appointmentFrom(), window.appointmentTo());
+        }
+
+        clearAppointment(ticket);
+        for (AppointmentWindow window : request.proposals()) {
+            ticket.getProposals().add(
+                    new AppointmentProposal(ticket, window.appointmentFrom(), window.appointmentTo()));
+        }
+
+        return ticketMapper.toResponse(ticketRepository.save(ticket));
+    }
+
+    public TicketResponse pickAppointment(String email, Long id, PickAppointmentRequest request) {
+        AppUser currentUser = findUser(email);
+        Ticket ticket = findTicket(id);
+        checkTicketAccess(ticket, currentUser);
+
+        if (ticket.getStatus() != TicketStatus.IN_PROGRESS) {
+            throw new BadRequestException(TICKET_NOT_IN_PROGRESS, "Ticket " + id + " is not in progress");
+        }
+
+        AppointmentProposal proposal = ticket.getProposals().stream()
+                .filter(p -> Objects.equals(p.getId(), request.proposalId()))
+                .findFirst()
+                .orElseThrow(() -> new BadRequestException(PROPOSAL_NOT_FOUND,
+                        "Proposal " + request.proposalId() + " does not belong to ticket " + id));
+
+        validateWindow(ticket, proposal.getAppointmentFrom(), proposal.getAppointmentTo());
+
+        ticket.setAppointmentFrom(proposal.getAppointmentFrom());
+        ticket.setAppointmentTo(proposal.getAppointmentTo());
+        ticket.getProposals().clear();
 
         return ticketMapper.toResponse(ticketRepository.save(ticket));
     }
@@ -141,5 +202,53 @@ public class TicketService {
 
     private static boolean isSameUser(AppUser ticketUser, AppUser currentUser) {
         return ticketUser != null && ticketUser.getId().equals(currentUser.getId());
+    }
+
+    private static boolean isAllowedTransition(Ticket ticket, TicketStatus to, Role role) {
+        TicketStatus from = ticket.getStatus();
+        return switch (to) {
+            case DONE -> (from == TicketStatus.IN_PROGRESS && (role == Role.MANAGER || role == Role.CRAFTSMAN))
+                    || (from == TicketStatus.OPEN && ticket.getCategory() == TicketCategory.PAYMENT
+                    && role == Role.MANAGER);
+            case OPEN -> from == TicketStatus.DONE && role == Role.MANAGER;
+            case IN_PROGRESS -> false;
+        };
+    }
+
+    private void markDone(Ticket ticket) {
+        ticket.setStatus(TicketStatus.DONE);
+        ticket.setDoneAt(Instant.now(clock));
+    }
+
+    private void reopen(Ticket ticket) {
+        ticket.setStatus(TicketStatus.OPEN);
+        ticket.setAssignee(null);
+        ticket.setAssignedAt(null);
+        ticket.setDoneAt(null);
+        clearAppointment(ticket);
+    }
+
+    private void validateWindow(Ticket ticket, Instant from, Instant to) {
+        if (!to.isAfter(from)) {
+            throw new BadRequestException(INVALID_APPOINTMENT_WINDOW,
+                    "Appointment end must be after its start");
+        }
+
+        if (from.isBefore(Instant.now(clock))) {
+            throw new BadRequestException(APPOINTMENT_IN_PAST,
+                    "Appointment must not be in the past");
+        }
+
+        if (ticketRepository.existsByAssigneeAndIdNotAndAppointmentFromBeforeAndAppointmentToAfter(
+                ticket.getAssignee(), ticket.getId(), to, from)) {
+            throw new BadRequestException(APPOINTMENT_SLOT_TAKEN,
+                    "The craftsman already has an appointment in this window");
+        }
+    }
+
+    private void clearAppointment(Ticket ticket) {
+        ticket.setAppointmentFrom(null);
+        ticket.setAppointmentTo(null);
+        ticket.getProposals().clear();
     }
 }
