@@ -50,10 +50,14 @@ class TicketControllerIntegrationTest {
     private TicketRepository ticketRepository;
 
     @Autowired
+    private TicketCommentRepository ticketCommentRepository;
+
+    @Autowired
     private AppUserRepository appUserRepository;
 
     @BeforeEach
     void cleanDatabase() {
+        ticketCommentRepository.deleteAll();
         ticketRepository.deleteAll();
     }
 
