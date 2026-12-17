@@ -58,9 +58,7 @@ public class TicketService {
 
     public TicketResponse getTicketById(String email, Long id) {
         AppUser currentUser = findUser(email);
-        Ticket ticket = findTicket(id);
-
-        checkTicketAccess(ticket, currentUser);
+        Ticket ticket = findAccessibleTicket(currentUser, id);
 
         return ticketMapper.toResponse(ticket);
     }
@@ -81,9 +79,7 @@ public class TicketService {
 
     public TicketResponse updateStatus(String email, Long id, UpdateTicketStatusRequest request) {
         AppUser currentUser = findUser(email);
-        Ticket ticket = findTicket(id);
-
-        checkTicketAccess(ticket, currentUser);
+        Ticket ticket = findAccessibleTicket(currentUser, id);
 
         TicketStatus targetStatus = request.status();
 
@@ -126,9 +122,7 @@ public class TicketService {
 
     public TicketResponse proposeAppointments(String email, Long id, ProposeAppointmentsRequest request) {
         AppUser currentUser = findUser(email);
-        Ticket ticket = findTicket(id);
-
-        checkTicketAccess(ticket, currentUser);
+        Ticket ticket = findAccessibleTicket(currentUser, id);
 
         if (ticket.getStatus() != TicketStatus.IN_PROGRESS) {
             throw new BadRequestException(TICKET_NOT_IN_PROGRESS, "Ticket " + id + " is not in progress");
@@ -149,8 +143,7 @@ public class TicketService {
 
     public TicketResponse pickAppointment(String email, Long id, PickAppointmentRequest request) {
         AppUser currentUser = findUser(email);
-        Ticket ticket = findTicket(id);
-        checkTicketAccess(ticket, currentUser);
+        Ticket ticket = findAccessibleTicket(currentUser, id);
 
         if (ticket.getStatus() != TicketStatus.IN_PROGRESS) {
             throw new BadRequestException(TICKET_NOT_IN_PROGRESS, "Ticket " + id + " is not in progress");
@@ -198,6 +191,13 @@ public class TicketService {
         if (!allowed) {
             throw new ForbiddenException(TICKET_ACCESS_DENIED, "No access to ticket " + ticket.getId());
         }
+    }
+
+    Ticket findAccessibleTicket(AppUser user, Long id) {
+        Ticket ticket = findTicket(id);
+        checkTicketAccess(ticket, user);
+
+        return ticket;
     }
 
     private static boolean isSameUser(AppUser ticketUser, AppUser currentUser) {
