@@ -6,12 +6,18 @@
   gap: 12px;
 }
 
+.ticket-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+
 .ticket-filter {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 16px 0 20px;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .ticket-filter label {
@@ -27,6 +33,10 @@
   border-radius: var(--radius-control);
   background: var(--color-card);
   color: var(--color-text);
+}
+
+.ticket-filters-reset {
+  justify-self: start;
 }
 
 .ticket-list {

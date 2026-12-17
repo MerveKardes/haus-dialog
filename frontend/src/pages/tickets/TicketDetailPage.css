@@ -39,14 +39,14 @@
   vertical-align: -2px;
 }
 
-.ticket-detail-description {
+.ticket-detail-section {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--color-border);
 }
 
-.ticket-detail-description h2,
-.ticket-detail-status label {
+.ticket-detail-section h2,
+.ticket-field label {
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
@@ -54,28 +54,36 @@
   color: var(--color-text-muted);
 }
 
-/* Keep the line breaks the tenant typed. */
-.ticket-detail-description p {
+.ticket-detail-section p {
   margin: 6px 0 0;
+}
+
+/* Keep the line breaks the tenant typed. */
+.ticket-detail-description {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.ticket-detail-status {
+.ticket-detail-hint {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.ticket-assign-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ticket-field {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--color-border);
+  flex-direction: column;
+  gap: 6px;
 }
 
-.ticket-detail-status label {
-  flex-basis: 100%;
-}
-
-.ticket-detail-status select {
+.ticket-field select {
   min-height: var(--min-touch);
   padding: 0 12px;
   border: 1px solid var(--color-border);
@@ -84,9 +92,15 @@
   color: var(--color-text);
 }
 
-.ticket-detail-error {
-  flex-basis: 100%;
-  margin: 0;
+.ticket-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.ticket-detail-section .ticket-detail-error {
+  margin-top: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-control);
   background: var(--status-open-bg);

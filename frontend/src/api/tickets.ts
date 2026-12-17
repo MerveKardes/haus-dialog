@@ -2,11 +2,12 @@ import client from './client'
 import type {
   CreateTicketRequest,
   Ticket,
+  TicketFilters,
   TicketStatus,
 } from '../types/ticket'
 
-export async function getTickets(status?: TicketStatus): Promise<Ticket[]> {
-  const response = await client.get<Ticket[]>('/tickets', { params: { status } })
+export async function getTickets(filters: TicketFilters = {}): Promise<Ticket[]> {
+  const response = await client.get<Ticket[]>('/tickets', { params: filters })
   return response.data
 }
 
@@ -22,5 +23,10 @@ export async function createTicket(request: CreateTicketRequest): Promise<Ticket
 
 export async function updateTicketStatus(id: number, status: TicketStatus): Promise<Ticket> {
   const response = await client.patch<Ticket>(`/tickets/${id}/status`, { status })
+  return response.data
+}
+
+export async function assignCraftsman(id: number, craftsmanId: number): Promise<Ticket> {
+  const response = await client.patch<Ticket>(`/tickets/${id}/assignee`, { craftsmanId })
   return response.data
 }

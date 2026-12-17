@@ -1,6 +1,7 @@
 package de.mervekardes.backend.ticket;
 
 import de.mervekardes.backend.TestcontainersConfiguration;
+import de.mervekardes.backend.building.BuildingRepository;
 import de.mervekardes.backend.user.AppUser;
 import de.mervekardes.backend.user.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithAnonymousUser;
@@ -54,6 +56,9 @@ class TicketControllerIntegrationTest {
 
     @Autowired
     private AppUserRepository appUserRepository;
+
+    @Autowired
+    private BuildingRepository buildingRepository;
 
     @BeforeEach
     void cleanDatabase() {
@@ -182,6 +187,81 @@ class TicketControllerIntegrationTest {
         mockMvc.perform(get("/api/tickets"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void getAllTickets_withCategory_returnsOnlyMatchingTickets() throws Exception {
+        saveTicket("Heizung kalt", TicketCategory.HEATING, TicketLocation.APARTMENT, user(TENANT));
+        saveTicket("Fenster kaputt", TicketCategory.WINDOWS_DOORS, TicketLocation.APARTMENT, user(TENANT));
+
+        mockMvc.perform(get("/api/tickets").param("category", "HEATING"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Heizung kalt"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void getAllTickets_withLocation_returnsOnlyMatchingTickets() throws Exception {
+        saveTicket("Licht defekt", TicketCategory.ELECTRICAL, TicketLocation.GARAGE, user(TENANT));
+        saveTicket("Tonne kaputt", TicketCategory.OTHER, TicketLocation.WASTE_AREA, user(TENANT));
+
+        mockMvc.perform(get("/api/tickets").param("location", "WASTE_AREA"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Tonne kaputt"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void getAllTickets_withBuildingId_returnsOnlyTicketsOfThatBuilding() throws Exception {
+        saveTicket("Aus Haus 7", TicketStatus.OPEN, user(TENANT));
+        saveTicket("Aus Haus 12", TicketStatus.OPEN, user(OTHER_TENANT));
+
+        mockMvc.perform(get("/api/tickets").param("buildingId", String.valueOf(buildingId("Haus 7"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Aus Haus 7"))
+                .andExpect(jsonPath("$[0].buildingName").value("Haus 7"))
+                .andExpect(jsonPath("$[0].apartmentNumber").value("3B"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void getAllTickets_withSeveralFilters_combinesThem() throws Exception {
+        Ticket match = saveTicket("Treffer", TicketCategory.HEATING, TicketLocation.APARTMENT, user(TENANT));
+        saveTicket("Falscher Ort", TicketCategory.HEATING, TicketLocation.BASEMENT, user(TENANT));
+        saveTicket("Falsches Haus", TicketCategory.HEATING, TicketLocation.APARTMENT, user(OTHER_TENANT));
+        Ticket done = saveTicket("Erledigt", TicketCategory.HEATING, TicketLocation.APARTMENT, user(TENANT));
+        done.setStatus(TicketStatus.DONE);
+        ticketRepository.save(done);
+
+        mockMvc.perform(get("/api/tickets")
+                        .param("status", "OPEN")
+                        .param("category", "HEATING")
+                        .param("location", "APARTMENT")
+                        .param("buildingId", String.valueOf(buildingId("Haus 7"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(match.getId()));
+    }
+
+    @Test
+    void getAllTickets_asTenantWithOtherBuilding_stillReturnsOnlyOwnTickets() throws Exception {
+        saveTicket("Meins", TicketStatus.OPEN);
+        saveTicket("Vom Nachbarn", TicketStatus.OPEN, user(OTHER_TENANT));
+
+        mockMvc.perform(get("/api/tickets").param("buildingId", String.valueOf(buildingId("Haus 12"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void getAllTickets_withUnknownCategory_returns400MalformedRequest() throws Exception {
+        mockMvc.perform(get("/api/tickets").param("category", "XYZ"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
     }
 
     @Test
@@ -814,6 +894,21 @@ class TicketControllerIntegrationTest {
         ticket.setCreatedBy(author);
         ticket.setApartment(author.getApartment());
         return ticketRepository.save(ticket);
+    }
+
+    private Ticket saveTicket(String title, TicketCategory category, TicketLocation location, AppUser author) {
+        Ticket ticket = new Ticket(title, "Beschreibung", category, location);
+        ticket.setCreatedBy(author);
+        ticket.setApartment(author.getApartment());
+        return ticketRepository.save(ticket);
+    }
+
+    private Long buildingId(String name) {
+        return buildingRepository.findAll(Sort.by("id")).stream()
+                .filter(building -> building.getName().equals(name))
+                .findFirst()
+                .orElseThrow()
+                .getId();
     }
 
     private Ticket assign(Ticket ticket, String craftsmanEmail) {

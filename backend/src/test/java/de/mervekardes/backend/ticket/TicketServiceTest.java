@@ -10,6 +10,7 @@ import de.mervekardes.backend.ticket.dto.AssignTicketRequest;
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
 import de.mervekardes.backend.ticket.dto.PickAppointmentRequest;
 import de.mervekardes.backend.ticket.dto.ProposeAppointmentsRequest;
+import de.mervekardes.backend.ticket.dto.TicketFilter;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
 import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
 import de.mervekardes.backend.user.AppUser;
@@ -26,6 +27,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Clock;
@@ -39,6 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -47,6 +51,7 @@ import static org.mockito.Mockito.when;
 class TicketServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-12-14T09:00:00Z");
+    private static final TicketFilter NO_FILTER = new TicketFilter(null, null, null, null);
 
     @Mock
     private TicketRepository ticketRepository;
@@ -80,82 +85,38 @@ class TicketServiceTest {
 
     // getAllTickets
 
-    @Test
-    void getAllTickets_asTenant_returnsOwnTickets() {
-        loggedIn(tenant);
-        when(ticketRepository.findAllByCreatedByOrderByCreatedAtDesc(tenant))
-                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
+    @ParameterizedTest
+    @EnumSource(Role.class)
+    void getAllTickets_returnsTicketsFromRepositoryNewestFirst(Role role) {
+        AppUser currentUser = userWithRole(role);
+        loggedIn(currentUser);
+        when(ticketRepository.findAll(any(Specification.class), any(Sort.class)))
+                .thenReturn(List.of(ticket(2L, "Tor klemmt"), ticket(1L, "Fenster kaputt")));
 
-        List<TicketResponse> result = ticketService.getAllTickets(tenant.getEmail(), null);
+        List<TicketResponse> result = ticketService.getAllTickets(currentUser.getEmail(), NO_FILTER);
 
-        assertThat(result).extracting(TicketResponse::title).containsExactly("Fenster kaputt");
-        verify(ticketRepository, never()).findAllByOrderByCreatedAtDesc();
+        assertThat(result).extracting(TicketResponse::title).containsExactly("Tor klemmt", "Fenster kaputt");
+        verify(ticketRepository).findAll(any(Specification.class), eq(Sort.by(Sort.Direction.DESC, "createdAt")));
     }
 
     @Test
-    void getAllTickets_asTenantWithStatus_returnsOwnTicketsWithThatStatus() {
-        loggedIn(tenant);
-        when(ticketRepository.findAllByCreatedByAndStatusOrderByCreatedAtDesc(tenant, TicketStatus.DONE))
-                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
-
-        List<TicketResponse> result = ticketService.getAllTickets(tenant.getEmail(), TicketStatus.DONE);
-
-        assertThat(result).hasSize(1);
-        verify(ticketRepository, never()).findAllByStatusOrderByCreatedAtDesc(any());
-    }
-
-    @Test
-    void getAllTickets_asCraftsman_returnsAssignedTickets() {
-        loggedIn(craftsman);
-        when(ticketRepository.findAllByAssigneeOrderByCreatedAtDesc(craftsman))
-                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
-
-        List<TicketResponse> result = ticketService.getAllTickets(craftsman.getEmail(), null);
-
-        assertThat(result).extracting(TicketResponse::title).containsExactly("Fenster kaputt");
-        verify(ticketRepository, never()).findAllByOrderByCreatedAtDesc();
-    }
-
-    @Test
-    void getAllTickets_asCraftsmanWithStatus_returnsAssignedTicketsWithThatStatus() {
-        loggedIn(craftsman);
-        when(ticketRepository.findAllByAssigneeAndStatusOrderByCreatedAtDesc(craftsman, TicketStatus.IN_PROGRESS))
-                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
-
-        List<TicketResponse> result = ticketService.getAllTickets(craftsman.getEmail(), TicketStatus.IN_PROGRESS);
-
-        assertThat(result).hasSize(1);
-        verify(ticketRepository, never()).findAllByStatusOrderByCreatedAtDesc(any());
-    }
-
-    @Test
-    void getAllTickets_asManager_returnsAllTickets() {
+    void getAllTickets_withAllFilters_queriesRepositoryOnce() {
         loggedIn(manager);
-        when(ticketRepository.findAllByOrderByCreatedAtDesc())
-                .thenReturn(List.of(ticket(1L, "Fenster kaputt"), ticket(2L, "Tor klemmt")));
+        when(ticketRepository.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of());
+        TicketFilter filter = new TicketFilter(TicketStatus.OPEN, TicketCategory.HEATING,
+                TicketLocation.APARTMENT, 7L);
 
-        List<TicketResponse> result = ticketService.getAllTickets(manager.getEmail(), null);
+        List<TicketResponse> result = ticketService.getAllTickets(manager.getEmail(), filter);
 
-        assertThat(result).extracting(TicketResponse::title).containsExactly("Fenster kaputt", "Tor klemmt");
-    }
-
-    @Test
-    void getAllTickets_asManagerWithStatus_returnsAllTicketsWithThatStatus() {
-        loggedIn(manager);
-        when(ticketRepository.findAllByStatusOrderByCreatedAtDesc(TicketStatus.OPEN))
-                .thenReturn(List.of(ticket(1L, "Fenster kaputt")));
-
-        List<TicketResponse> result = ticketService.getAllTickets(manager.getEmail(), TicketStatus.OPEN);
-
-        assertThat(result).hasSize(1);
-        verify(ticketRepository, never()).findAllByOrderByCreatedAtDesc();
+        assertThat(result).isEmpty();
+        verify(ticketRepository).findAll(any(Specification.class), any(Sort.class));
     }
 
     @Test
     void getAllTickets_withUnknownUser_throwsNotFoundException() {
         when(appUserRepository.findByEmail("deleted@lindenhof.example")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> ticketService.getAllTickets("deleted@lindenhof.example", null))
+        assertThatThrownBy(() -> ticketService.getAllTickets("deleted@lindenhof.example", NO_FILTER))
                 .isInstanceOf(NotFoundException.class)
                 .extracting("code")
                 .isEqualTo("USER_NOT_FOUND");
@@ -177,6 +138,21 @@ class TicketServiceTest {
         assertThat(result.category()).isEqualTo(TicketCategory.WINDOWS_DOORS);
         assertThat(result.location()).isEqualTo(TicketLocation.APARTMENT);
         assertThat(result.status()).isEqualTo(TicketStatus.OPEN);
+        assertThat(result.buildingName()).isNull();
+        assertThat(result.apartmentNumber()).isNull();
+    }
+
+    @Test
+    void getTicketById_withApartment_returnsBuildingAndApartmentNumber() {
+        loggedIn(tenant);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setApartment(apartment);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+
+        TicketResponse result = ticketService.getTicketById(tenant.getEmail(), 1L);
+
+        assertThat(result.buildingName()).isEqualTo("Haus 7");
+        assertThat(result.apartmentNumber()).isEqualTo("3B");
     }
 
     @Test

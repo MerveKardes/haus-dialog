@@ -8,12 +8,17 @@ import de.mervekardes.backend.user.AppUser;
 import de.mervekardes.backend.user.AppUserRepository;
 import de.mervekardes.backend.user.Role;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+
+import static de.mervekardes.backend.ticket.TicketSpecifications.*;
 
 @Service
 @RequiredArgsConstructor
@@ -31,27 +36,38 @@ public class TicketService {
     private static final String APPOINTMENT_SLOT_TAKEN = "APPOINTMENT_SLOT_TAKEN";
     private static final String PROPOSAL_NOT_FOUND = "PROPOSAL_NOT_FOUND";
 
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
+
     private final TicketRepository ticketRepository;
     private final AppUserRepository appUserRepository;
     private final TicketMapper ticketMapper;
     private final Clock clock;
 
-    public List<TicketResponse> getAllTickets(String email, TicketStatus status) {
+    public List<TicketResponse> getAllTickets(String email, TicketFilter filter) {
         AppUser currentUser = findUser(email);
 
-        List<Ticket> tickets = switch (currentUser.getRole()) {
-            case TENANT -> status == null
-                    ? ticketRepository.findAllByCreatedByOrderByCreatedAtDesc(currentUser)
-                    : ticketRepository.findAllByCreatedByAndStatusOrderByCreatedAtDesc(currentUser, status);
-            case CRAFTSMAN -> status == null
-                    ? ticketRepository.findAllByAssigneeOrderByCreatedAtDesc(currentUser)
-                    : ticketRepository.findAllByAssigneeAndStatusOrderByCreatedAtDesc(currentUser, status);
-            case MANAGER -> status == null
-                    ? ticketRepository.findAllByOrderByCreatedAtDesc()
-                    : ticketRepository.findAllByStatusOrderByCreatedAtDesc(status);
-        };
+        List<Specification<Ticket>> conditions = new ArrayList<>();
 
-        return tickets.stream()
+        switch (currentUser.getRole()) {
+            case TENANT -> conditions.add(createdBy(currentUser));
+            case CRAFTSMAN -> conditions.add(assignedTo(currentUser));
+            case MANAGER -> conditions.add(Specification.unrestricted());
+        }
+
+        if (filter.status() != null) {
+            conditions.add(hasStatus(filter.status()));
+        }
+        if (filter.category() != null) {
+            conditions.add(hasCategory(filter.category()));
+        }
+        if (filter.location() != null) {
+            conditions.add(hasLocation(filter.location()));
+        }
+        if (filter.buildingId() != null) {
+            conditions.add(inBuilding(filter.buildingId()));
+        }
+
+        return ticketRepository.findAll(Specification.allOf(conditions), NEWEST_FIRST).stream()
                 .map(ticketMapper::toResponse)
                 .toList();
     }

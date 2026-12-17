@@ -17,7 +17,7 @@ function NavBar() {
     if (!showsTickets) return
     let ignore = false
 
-    getTickets('OPEN')
+    getTickets({ status: 'OPEN' })
       .then((tickets) => {
         if (!ignore) setBadges({ openTickets: tickets.length })
       })

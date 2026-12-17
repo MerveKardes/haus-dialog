@@ -63,7 +63,10 @@
     "OTHER": "Other"
   },
   "errors": {
-    "INVALID_CREDENTIALS": "E-mail or password is wrong."
+    "INVALID_CREDENTIALS": "E-mail or password is wrong.",
+    "PAYMENT_TICKET_NOT_ASSIGNABLE": "Payment questions are not assigned to a craftsman.",
+    "INVALID_ASSIGNEE": "This person is not a craftsman.",
+    "INVALID_STATUS_TRANSITION": "This status change is not possible."
   },
   "dashboard": {
     "title": "Overview",
@@ -71,11 +74,17 @@
   },
   "tickets": {
     "title": "Requests",
-    "filter": "Filter by status",
     "all": "All",
     "empty": "No requests found.",
     "reportedOn": "reported on {{date}}",
-    "new": "Report a problem"
+    "new": "Report a problem",
+    "statusFilter": "Status",
+    "buildingFilter": "Building",
+    "locationFilter": "Location",
+    "categoryFilter": "Category",
+    "resetFilters": "Reset filters",
+    "craftsman": "Craftsman: {{company}}",
+    "noCraftsman": "No craftsman yet"
   },
   "ticketForm": {
     "title": "Report a problem",
@@ -94,11 +103,26 @@
     "back": "← Back to requests",
     "notFound": "This request was not found.",
     "description": "Description",
-    "statusLabel": "Change status",
-    "save": "Save status",
     "saving": "Saving...",
-    "saved": "Status saved",
-    "updatedOn": "last changed on {{date}}"
+    "updatedOn": "last changed on {{date}}",
+    "craftsman": "Craftsman",
+    "noCraftsman": "No craftsman assigned yet.",
+    "assignTitle": "Assign a craftsman",
+    "reassignTitle": "Assign another craftsman",
+    "reassignHint": "A new craftsman discards proposed and agreed appointments.",
+    "tradeLabel": "Trade",
+    "craftsmanLabel": "Craftsman",
+    "chooseCraftsman": "Please choose",
+    "noCraftsmenForTrade": "There is no craftsman for this trade.",
+    "noOtherCraftsmenForTrade": "There is no other craftsman for this trade.",
+    "assign": "Assign",
+    "assigning": "Assigning...",
+    "assigned": "Craftsman assigned",
+    "actionsTitle": "Processing",
+    "markDone": "Mark as done",
+    "reopen": "Reopen",
+    "markedDone": "Request done",
+    "reopened": "Request reopened"
   },
   "notFound": {
     "title": "Page not found",
