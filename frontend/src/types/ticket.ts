@@ -1,3 +1,5 @@
+import type { Craftsman } from './craftsman'
+
 export const TICKET_STATUSES = ['OPEN', 'IN_PROGRESS', 'DONE'] as const
 export type TicketStatus = (typeof TICKET_STATUSES)[number]
 
@@ -23,6 +25,12 @@ export const TICKET_LOCATIONS = [
 ] as const
 export type TicketLocation = (typeof TICKET_LOCATIONS)[number]
 
+export type AppointmentProposal = {
+  id: number
+  appointmentFrom: string
+  appointmentTo: string
+}
+
 export type Ticket = {
   id: number
   title: string
@@ -30,8 +38,23 @@ export type Ticket = {
   category: TicketCategory
   location: TicketLocation
   status: TicketStatus
+  buildingName: string | null
+  apartmentNumber: string | null
   createdAt: string
   updatedAt: string
+  assignee: Craftsman | null
+  assignedAt: string | null
+  doneAt: string | null
+  appointmentFrom: string | null
+  appointmentTo: string | null
+  proposals: AppointmentProposal[]
+}
+
+export type TicketFilters = {
+  status?: TicketStatus
+  category?: TicketCategory
+  location?: TicketLocation
+  buildingId?: number
 }
 
 export type CreateTicketRequest = {

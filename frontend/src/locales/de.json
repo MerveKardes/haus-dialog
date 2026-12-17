@@ -63,7 +63,10 @@
     "OTHER": "Sonstiges"
   },
   "errors": {
-    "INVALID_CREDENTIALS": "E-Mail oder Passwort ist falsch."
+    "INVALID_CREDENTIALS": "E-Mail oder Passwort ist falsch.",
+    "PAYMENT_TICKET_NOT_ASSIGNABLE": "Zahlungs-Rückfragen werden keinem Handwerker zugewiesen.",
+    "INVALID_ASSIGNEE": "Diese Person ist kein Handwerker.",
+    "INVALID_STATUS_TRANSITION": "Dieser Statuswechsel ist nicht möglich."
   },
   "dashboard": {
     "title": "Übersicht",
@@ -71,11 +74,17 @@
   },
   "tickets": {
     "title": "Meldungen",
-    "filter": "Nach Status filtern",
     "all": "Alle",
     "empty": "Keine Meldungen gefunden.",
     "reportedOn": "gemeldet am {{date}}",
-    "new": "Schaden melden"
+    "new": "Schaden melden",
+    "statusFilter": "Status",
+    "buildingFilter": "Haus",
+    "locationFilter": "Ort",
+    "categoryFilter": "Kategorie",
+    "resetFilters": "Filter zurücksetzen",
+    "craftsman": "Handwerker: {{company}}",
+    "noCraftsman": "Noch kein Handwerker"
   },
   "ticketForm": {
     "title": "Schaden melden",
@@ -94,11 +103,26 @@
     "back": "← Zurück zu den Meldungen",
     "notFound": "Diese Meldung wurde nicht gefunden.",
     "description": "Beschreibung",
-    "statusLabel": "Status ändern",
-    "save": "Status speichern",
     "saving": "Wird gespeichert...",
-    "saved": "Status gespeichert",
-    "updatedOn": "zuletzt geändert am {{date}}"
+    "updatedOn": "zuletzt geändert am {{date}}",
+    "craftsman": "Handwerker",
+    "noCraftsman": "Noch kein Handwerker zugewiesen.",
+    "assignTitle": "Handwerker zuweisen",
+    "reassignTitle": "Anderen Handwerker zuweisen",
+    "reassignHint": "Ein neuer Handwerker verwirft vorgeschlagene und vereinbarte Termine.",
+    "tradeLabel": "Gewerk",
+    "craftsmanLabel": "Handwerker",
+    "chooseCraftsman": "Bitte auswählen",
+    "noCraftsmenForTrade": "Für dieses Gewerk gibt es keinen Handwerker.",
+    "noOtherCraftsmenForTrade": "Für dieses Gewerk gibt es keinen anderen Handwerker.",
+    "assign": "Zuweisen",
+    "assigning": "Wird zugewiesen...",
+    "assigned": "Handwerker zugewiesen",
+    "actionsTitle": "Bearbeitung",
+    "markDone": "Als erledigt markieren",
+    "reopen": "Wieder öffnen",
+    "markedDone": "Meldung erledigt",
+    "reopened": "Meldung wieder geöffnet"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
