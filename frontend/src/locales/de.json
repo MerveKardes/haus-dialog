@@ -124,6 +124,15 @@
     "markedDone": "Meldung erledigt",
     "reopened": "Meldung wieder geöffnet"
   },
+  "comments": {
+    "title": "Kommentare",
+    "empty": "Noch keine Kommentare.",
+    "loadError": "Die Kommentare konnten nicht geladen werden.",
+    "label": "Neuer Kommentar",
+    "placeholder": "Schreiben Sie eine Nachricht …",
+    "send": "Senden",
+    "sending": "Wird gesendet..."
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "backHome": "Zur Übersicht"

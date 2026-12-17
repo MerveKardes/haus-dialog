@@ -124,6 +124,15 @@
     "markedDone": "Request done",
     "reopened": "Request reopened"
   },
+  "comments": {
+    "title": "Comments",
+    "empty": "No comments yet.",
+    "loadError": "The comments could not be loaded.",
+    "label": "New comment",
+    "placeholder": "Write a message …",
+    "send": "Send",
+    "sending": "Sending..."
+  },
   "notFound": {
     "title": "Page not found",
     "backHome": "Back to overview"

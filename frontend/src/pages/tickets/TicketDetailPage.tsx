@@ -6,6 +6,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { getTicket, updateTicketStatus } from '../../api/tickets'
 import type { Ticket, TicketStatus } from '../../types/ticket'
+import CommentThread from '../../components/CommentThread'
 import StatusBadge from '../../components/StatusBadge'
 import { useAuth } from '../../context/useAuth'
 import { errorMessage } from '../../utils/errorMessage'
@@ -181,6 +182,11 @@ function TicketDetailPage() {
           {saveError && <p className="ticket-detail-error">{saveError}</p>}
         </div>
       )}
+
+      <div className="ticket-detail-section">
+        <h2>{t('comments.title')}</h2>
+        <CommentThread ticketId={ticket.id} />
+      </div>
     </section>
   )
 }
