@@ -1,28 +1,20 @@
 package de.mervekardes.backend.ticket;
 
 import de.mervekardes.backend.user.AppUser;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.time.Instant;
 import java.util.List;
 
-public interface TicketRepository extends JpaRepository<Ticket, Long> {
+public interface TicketRepository extends JpaRepository<Ticket, Long>, JpaSpecificationExecutor<Ticket> {
 
-    List<Ticket> findAllByOrderByCreatedAtDesc();
-
-    List<Ticket> findAllByStatusOrderByCreatedAtDesc(TicketStatus status);
-
-    List<Ticket> findAllByCreatedByOrderByCreatedAtDesc(AppUser createdBy);
-
-    List<Ticket> findAllByAssigneeOrderByCreatedAtDesc(AppUser assignee);
-
-    List<Ticket> findAllByCreatedByAndStatusOrderByCreatedAtDesc(
-            AppUser createdBy, TicketStatus status
-    );
-
-    List<Ticket> findAllByAssigneeAndStatusOrderByCreatedAtDesc(
-            AppUser assignee, TicketStatus status
-    );
+    @Override
+    @EntityGraph(attributePaths = {"apartment.building", "assignee"})
+    List<Ticket> findAll(Specification<Ticket> spec, Sort sort);
 
     boolean existsByAssigneeAndIdNotAndAppointmentFromBeforeAndAppointmentToAfter(
             AppUser assignee, Long ticketId, Instant to, Instant from);

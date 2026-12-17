@@ -19,8 +19,12 @@ public class TicketController {
 
     @GetMapping
     public List<TicketResponse> getAllTickets(@RequestParam(required = false) TicketStatus status,
+                                              @RequestParam(required = false) TicketCategory category,
+                                              @RequestParam(required = false) TicketLocation location,
+                                              @RequestParam(required = false) Long buildingId,
                                               Authentication authentication) {
-        return ticketService.getAllTickets(authentication.getName(), status);
+        TicketFilter filter = new TicketFilter(status, category, location, buildingId);
+        return ticketService.getAllTickets(authentication.getName(), filter);
     }
 
     @GetMapping("/{id}")

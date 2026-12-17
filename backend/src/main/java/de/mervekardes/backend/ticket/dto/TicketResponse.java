@@ -15,6 +15,8 @@ public record TicketResponse(
         TicketCategory category,
         TicketLocation location,
         TicketStatus status,
+        String buildingName,
+        String apartmentNumber,
         Instant createdAt,
         Instant updatedAt,
         CraftsmanResponse assignee,

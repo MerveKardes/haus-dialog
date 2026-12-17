@@ -1,5 +1,6 @@
 package de.mervekardes.backend.ticket;
 
+import de.mervekardes.backend.building.Apartment;
 import de.mervekardes.backend.ticket.dto.AppointmentProposalResponse;
 import de.mervekardes.backend.ticket.dto.CreateTicketRequest;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 public class TicketMapper {
 
     public TicketResponse toResponse(Ticket ticket) {
+        Apartment apartment = ticket.getApartment();
         return new TicketResponse(
                 ticket.getId(),
                 ticket.getTitle(),
@@ -17,6 +19,8 @@ public class TicketMapper {
                 ticket.getCategory(),
                 ticket.getLocation(),
                 ticket.getStatus(),
+                apartment == null ? null : apartment.getBuilding().getName(),
+                apartment == null ? null : apartment.getNumber(),
                 ticket.getCreatedAt(),
                 ticket.getUpdatedAt(),
                 ticket.getAssignee() == null ? null : CraftsmanResponse.from(ticket.getAssignee()),
