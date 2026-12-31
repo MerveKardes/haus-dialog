@@ -4,6 +4,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 import AuthProvider from './context/AuthProvider'
 import ComingSoonPage from './pages/ComingSoonPage'
 import DashboardPage from './pages/DashboardPage'
+import JobDetailPage from './pages/jobs/JobDetailPage'
+import JobListPage from './pages/jobs/JobListPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import TicketListPage from './pages/tickets/TicketListPage'
@@ -39,8 +41,9 @@ function App() {
               </Route>
 
               <Route element={<ProtectedRoute roles={['CRAFTSMAN']} />}>
-                <Route path="auftraege" element={<ComingSoonPage title="nav.openJobs" />} />
-                <Route path="auftraege/erledigt" element={<ComingSoonPage title="nav.doneJobs" />} />
+                <Route path="auftraege" element={<JobListPage />} />
+                <Route path="auftraege/erledigt" element={<JobListPage key="done" done />} />
+                <Route path="auftraege/:id" element={<JobDetailPage />} />
               </Route>
 
               <Route path="*" element={<NotFoundPage />} />

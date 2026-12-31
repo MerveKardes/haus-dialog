@@ -12,7 +12,7 @@ import {
 import type { ParseKeys } from 'i18next'
 import type { Role } from '../types/auth'
 
-export type NavBadge = 'openTickets'
+export type NavBadge = 'openTickets' | 'openJobs'
 
 export type NavItem = {
   to: string
@@ -77,7 +77,7 @@ export const NAVIGATION: Record<Role, NavGroup[]> = {
     {
       label: 'navGroup.jobs',
       items: [
-        { to: '/auftraege', label: 'nav.openJobs', icon: Wrench },
+        { to: '/auftraege', label: 'nav.openJobs', icon: Wrench, badge: 'openJobs' },
         { to: '/auftraege/erledigt', label: 'nav.doneJobs', icon: CircleCheck },
       ],
     },

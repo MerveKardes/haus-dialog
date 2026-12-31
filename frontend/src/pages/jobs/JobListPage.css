@@ -1,0 +1,151 @@
+.jobs-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jobs-summary {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+
+/* Dark strip: next appointment | jobs without appointment.
+   Stacked on phones, side by side from 700px. */
+.job-highlight {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  background: var(--color-highlight);
+  overflow: hidden;
+}
+
+.job-highlight-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--min-touch);
+  padding: 16px 18px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.job-highlight-item + .job-highlight-item {
+  border-top: 1px solid #463a5c;
+}
+
+a.job-highlight-item:hover {
+  background: #352b47;
+  color: #ffffff;
+}
+
+@media (min-width: 700px) {
+  .job-highlight {
+    flex-direction: row;
+  }
+
+  .job-highlight-item {
+    flex: 1 1 0;
+  }
+
+  .job-highlight-item + .job-highlight-item {
+    border-top: none;
+    border-left: 1px solid #463a5c;
+  }
+}
+
+.job-highlight-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #3d3150;
+}
+
+.job-highlight-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.job-highlight-title {
+  font-weight: 600;
+}
+
+.job-highlight-sub {
+  font-size: 13px;
+  color: #d9d2e8;
+  overflow-wrap: anywhere;
+}
+
+.job-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+.job-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.job-card:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.job-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.job-card-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.job-card-place {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.job-card-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.job-card-line.confirmed {
+  color: var(--status-in-progress-text);
+}
+
+.job-card-line.waiting {
+  color: var(--color-accent);
+}
+
+.job-card-line.missing {
+  color: var(--status-open-text);
+}
+
+.job-card-line.done {
+  color: var(--status-done-text);
+}
+
+.status-badge.waiting {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}

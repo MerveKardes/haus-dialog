@@ -1,0 +1,170 @@
+.job-detail-number {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.job-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px 24px;
+  margin: 16px 0 0;
+}
+
+.job-facts dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.job-facts dd {
+  margin: 2px 0 0;
+}
+
+.job-description {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+}
+
+.job-description h2 {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--color-text-muted);
+}
+
+.job-description p {
+  margin: 4px 0 0;
+}
+
+.job-appointment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.job-appointment > p {
+  margin: 0;
+}
+
+.appointment-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+}
+
+.appointment-box.confirmed {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  background: var(--status-in-progress-bg);
+  color: var(--status-in-progress-text);
+}
+
+.appointment-box.waiting {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+
+.ticket-detail-section .appointment-box p {
+  margin: 0;
+}
+
+.appointment-box-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.appointment-box-value {
+  font-weight: 700;
+}
+
+.appointment-proposals {
+  margin: 0;
+  padding-left: 20px;
+  font-weight: 600;
+}
+
+.propose-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  align-self: stretch;
+}
+
+.propose-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 12px;
+  align-self: stretch;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.propose-row legend {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.ticket-field input[type='date'] {
+  min-height: var(--min-touch);
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.propose-remove {
+  width: var(--min-touch);
+  padding: 0;
+}
+
+/* Phones: date and time window stacked, remove button top right. */
+@media (max-width: 520px) {
+  .propose-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .propose-row .ticket-field {
+    grid-column: 1;
+  }
+
+  .propose-remove {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.propose-form .ticket-detail-error {
+  align-self: stretch;
+  margin: 0;
+}
+
+.propose-form .ticket-detail-actions {
+  margin-top: 0;
+}
+
+.job-done-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.job-done-action .ticket-detail-error {
+  align-self: stretch;
+}

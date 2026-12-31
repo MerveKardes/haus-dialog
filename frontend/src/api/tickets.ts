@@ -1,5 +1,6 @@
 import client from './client'
 import type {
+  AppointmentWindow,
   CreateTicketRequest,
   Ticket,
   TicketFilters,
@@ -28,5 +29,13 @@ export async function updateTicketStatus(id: number, status: TicketStatus): Prom
 
 export async function assignCraftsman(id: number, craftsmanId: number): Promise<Ticket> {
   const response = await client.patch<Ticket>(`/tickets/${id}/assignee`, { craftsmanId })
+  return response.data
+}
+
+export async function proposeAppointments(
+  id: number,
+  proposals: AppointmentWindow[],
+): Promise<Ticket> {
+  const response = await client.put<Ticket>(`/tickets/${id}/appointment-proposals`, { proposals })
   return response.data
 }

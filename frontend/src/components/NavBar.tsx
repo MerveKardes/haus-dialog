@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { getTickets } from '../api/tickets'
 import { useAuth } from '../context/useAuth'
+import type { TicketStatus } from '../types/ticket'
 import { findNavItem, NAVIGATION, type NavBadge } from './navigation'
 
 function NavBar() {
@@ -11,15 +12,16 @@ function NavBar() {
   const { pathname } = useLocation()
   const [badges, setBadges] = useState<Partial<Record<NavBadge, number>>>({})
 
-  const showsTickets = role === 'TENANT' || role === 'MANAGER'
-
   useEffect(() => {
-    if (!showsTickets) return
+    if (!role) return
     let ignore = false
 
-    getTickets({ status: 'OPEN' })
+    const [badge, status]: [NavBadge, TicketStatus] =
+      role === 'CRAFTSMAN' ? ['openJobs', 'IN_PROGRESS'] : ['openTickets', 'OPEN']
+
+    getTickets({ status })
       .then((tickets) => {
-        if (!ignore) setBadges({ openTickets: tickets.length })
+        if (!ignore) setBadges({ [badge]: tickets.length })
       })
       .catch(() => {
         if (!ignore) setBadges({})
@@ -28,7 +30,7 @@ function NavBar() {
     return () => {
       ignore = true
     }
-  }, [showsTickets, pathname])
+  }, [role, pathname])
 
   if (!role) return null
 

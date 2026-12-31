@@ -25,10 +25,13 @@ export const TICKET_LOCATIONS = [
 ] as const
 export type TicketLocation = (typeof TICKET_LOCATIONS)[number]
 
-export type AppointmentProposal = {
-  id: number
+export type AppointmentWindow = {
   appointmentFrom: string
   appointmentTo: string
+}
+
+export type AppointmentProposal = AppointmentWindow & {
+  id: number
 }
 
 export type Ticket = {

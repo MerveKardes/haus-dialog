@@ -19,3 +19,24 @@ export function formatDateTime(isoDateTime: string, language: string): string {
     minute: '2-digit',
   }).format(new Date(isoDateTime))
 }
+
+// de → "09:00–12:00 Uhr", en → "09:00–12:00"
+export function formatTimeRange(from: Date, to: Date, language: string): string {
+  const locale = language === 'en' ? 'en-GB' : 'de-DE'
+  return new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatRange(from, to)
+}
+
+// de → "Do., 03.12., 09:00–12:00 Uhr", en → "Thu 03/12, 09:00–12:00"
+export function formatAppointmentWindow(from: string, to: string, language: string): string {
+  const locale = language === 'en' ? 'en-GB' : 'de-DE'
+  const start = new Date(from)
+  const day = new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+  }).format(start)
+  return `${day}, ${formatTimeRange(start, new Date(to), language)}`
+}
