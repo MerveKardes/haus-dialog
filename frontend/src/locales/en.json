@@ -72,7 +72,8 @@
     "TICKET_NOT_IN_PROGRESS": "This request is no longer in progress.",
     "INVALID_APPOINTMENT_WINDOW": "An appointment must end after it starts.",
     "APPOINTMENT_IN_PAST": "An appointment is in the past.",
-    "APPOINTMENT_SLOT_TAKEN": "You already have another appointment in this time window."
+    "APPOINTMENT_SLOT_TAKEN": "You already have another appointment in this time window.",
+    "PROPOSAL_NOT_FOUND": "This proposed appointment is no longer valid. Please reload the page."
   },
   "dashboard": {
     "title": "Overview",
@@ -90,7 +91,9 @@
     "categoryFilter": "Category",
     "resetFilters": "Reset filters",
     "craftsman": "Craftsman: {{company}}",
-    "noCraftsman": "No craftsman yet"
+    "noCraftsman": "No craftsman yet",
+    "chooseAppointment_one": "Please choose an appointment · {{count}} proposal",
+    "chooseAppointment_other": "Please choose an appointment · {{count}} proposals"
   },
   "ticketForm": {
     "title": "Report a problem",
@@ -128,7 +131,32 @@
     "markDone": "Mark as done",
     "reopen": "Reopen",
     "markedDone": "Request done",
-    "reopened": "Request reopened"
+    "reopened": "Request reopened",
+    "appointmentLine": "{{company}} · Appointment {{window}}",
+    "proposalsWaiting": "Proposed, the tenants have not chosen yet:",
+    "noAppointmentTenant": "No appointment yet. The craftsman will propose times soon.",
+    "noAppointmentManager": "The craftsman has not proposed any appointments yet.",
+    "stripComes": "{{company}} is coming {{window}}",
+    "stripBeHome": "Please be at home during this time window.",
+    "stripChoose": "Please choose an appointment",
+    "stripProposals_one": "{{company}} has proposed {{count}} appointment.",
+    "stripProposals_other": "{{company}} has proposed {{count}} appointments.",
+    "changeAppointmentHint": "The appointment no longer suits you? Write a comment below and the craftsman will propose new times."
+  },
+  "pickAppointment": {
+    "title": "Which appointment suits you?",
+    "hint": "None fits? Write a comment below and the craftsman will propose new times.",
+    "submit": "Confirm appointment",
+    "saving": "Confirming...",
+    "picked": "Appointment confirmed",
+    "slotTaken": "The craftsman is no longer free at this time. Please choose another one or write a comment.",
+    "past": "passed"
+  },
+  "progress": {
+    "label": "Progress",
+    "reported": "Reported",
+    "inProgress": "In progress",
+    "done": "Done"
   },
   "comments": {
     "title": "Comments",

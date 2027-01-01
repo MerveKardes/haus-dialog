@@ -21,9 +21,8 @@ export function jobPlace(ticket: Ticket, t: TFunction): string {
   return parts.join(' · ')
 }
 
-const STATE_ORDER: Record<AppointmentState, number> = { confirmed: 0, waiting: 1, missing: 2 }
+const STATE_ORDER: Record<AppointmentState, number> = { missing: 0, confirmed: 1, waiting: 2 }
 
-// Confirmed appointments first (earliest on top), then waiting, then missing.
 export function sortOpenJobs(tickets: Ticket[]): Ticket[] {
   return [...tickets].sort((a, b) => {
     const byState = STATE_ORDER[appointmentState(a)] - STATE_ORDER[appointmentState(b)]

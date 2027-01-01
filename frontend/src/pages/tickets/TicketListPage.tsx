@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, MapPin, Plus } from 'lucide-react'
+import { CalendarClock, CalendarPlus, ChevronRight, MapPin, Plus } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getBuildings } from '../../api/buildings'
 import { getTickets } from '../../api/tickets'
@@ -13,11 +13,30 @@ import {
   TICKET_STATUSES,
   type Ticket,
 } from '../../types/ticket'
+import { formatAppointmentWindow } from '../../utils/format'
 import { ticketMeta } from '../../utils/ticketMeta'
 import './TicketListPage.css'
 
 function readEnum<T extends string>(value: string | null, allowed: readonly T[]): T | undefined {
   return allowed.find((item) => item === value)
+}
+
+function tenantRank(ticket: Ticket): number {
+  if (ticket.status === 'DONE') return 3
+  if (ticket.status === 'IN_PROGRESS' && !ticket.appointmentFrom && ticket.proposals.length > 0) return 0
+  if (ticket.status === 'IN_PROGRESS' && ticket.appointmentFrom) return 1
+  return 2
+}
+
+function sortTenantTickets(tickets: Ticket[]): Ticket[] {
+  return [...tickets].sort((a, b) => {
+    const byRank = tenantRank(a) - tenantRank(b)
+    if (byRank !== 0) return byRank
+    if (a.appointmentFrom && b.appointmentFrom) {
+      return Date.parse(a.appointmentFrom) - Date.parse(b.appointmentFrom)
+    }
+    return 0
+  })
 }
 
 function readId(value: string | null): number | undefined {
@@ -204,7 +223,7 @@ function TicketListPage() {
 
       {!loading && !error && tickets.length > 0 && (
         <div className="ticket-list">
-          {tickets.map((ticket) => (
+          {(role === 'TENANT' ? sortTenantTickets(tickets) : tickets).map((ticket) => (
             <article key={ticket.id} className="ticket-item">
               <div className="ticket-item-body">
                 <h2>
@@ -226,6 +245,8 @@ function TicketListPage() {
                   </p>
                 )}
 
+                {role === 'TENANT' && <TenantAppointmentLine ticket={ticket} />}
+
                 <p className="ticket-item-description">{ticket.description}</p>
               </div>
 
@@ -237,6 +258,36 @@ function TicketListPage() {
       )}
     </section>
   )
+}
+
+function TenantAppointmentLine({ ticket }: { ticket: Ticket }) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? 'de'
+
+  if (ticket.status !== 'IN_PROGRESS' || !ticket.assignee) return null
+
+  if (ticket.appointmentFrom && ticket.appointmentTo) {
+    return (
+      <p className="ticket-item-appointment confirmed">
+        <CalendarClock size={16} aria-hidden="true" />
+        {t('ticketDetail.appointmentLine', {
+          company: ticket.assignee.companyName,
+          window: formatAppointmentWindow(ticket.appointmentFrom, ticket.appointmentTo, language),
+        })}
+      </p>
+    )
+  }
+
+  if (ticket.proposals.length > 0) {
+    return (
+      <p className="ticket-item-appointment choose">
+        <CalendarPlus size={16} aria-hidden="true" />
+        {t('tickets.chooseAppointment', { count: ticket.proposals.length })}
+      </p>
+    )
+  }
+
+  return null
 }
 
 export default TicketListPage

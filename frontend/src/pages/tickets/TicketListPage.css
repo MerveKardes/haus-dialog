@@ -133,3 +133,24 @@
   margin-right: 4px;
   vertical-align: -2px;
 }
+
+.ticket-item .ticket-item-appointment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ticket-item-appointment.confirmed {
+  color: var(--status-in-progress-text);
+}
+
+.ticket-item-appointment.choose {
+  align-self: flex-start;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}

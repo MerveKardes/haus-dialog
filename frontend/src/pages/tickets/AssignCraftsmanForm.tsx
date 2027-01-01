@@ -86,7 +86,9 @@ function AssignCraftsmanForm({ ticket, onAssigned }: AssignCraftsmanFormProps) {
     >
       <h2>{ticket.assignee ? t('ticketDetail.reassignTitle') : t('ticketDetail.assignTitle')}</h2>
 
-      {ticket.assignee && <p className="ticket-detail-hint">{t('ticketDetail.reassignHint')}</p>}
+      {(ticket.appointmentFrom || ticket.proposals.length > 0) && (
+        <p className="ticket-detail-hint">{t('ticketDetail.reassignHint')}</p>
+      )}
 
       <div className="ticket-assign-fields">
         <div className="ticket-field">

@@ -39,3 +39,8 @@ export async function proposeAppointments(
   const response = await client.put<Ticket>(`/tickets/${id}/appointment-proposals`, { proposals })
   return response.data
 }
+
+export async function pickAppointment(id: number, proposalId: number): Promise<Ticket> {
+  const response = await client.patch<Ticket>(`/tickets/${id}/appointment`, { proposalId })
+  return response.data
+}

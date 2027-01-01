@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CalendarClock, CalendarPlus, ChevronRight, CircleCheck, Clock } from 'lucide-react'
+import { CalendarClock, CalendarPlus, CircleCheck, Clock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { getTickets } from '../../api/tickets'
+import { HighlightItem, HighlightStrip } from '../../components/HighlightStrip'
 import StatusBadge from '../../components/StatusBadge'
 import type { Ticket } from '../../types/ticket'
 import { formatAppointmentWindow, formatDate } from '../../utils/format'
@@ -102,7 +103,7 @@ function JobHighlight({ tickets, now }: { tickets: Ticket[]; now: number }) {
   const missing = tickets.filter((ticket) => appointmentState(ticket) === 'missing')
 
   return (
-    <div className="job-highlight">
+    <HighlightStrip>
       <HighlightItem
         to={next ? `/auftraege/${next.id}` : undefined}
         icon={<CalendarClock size={22} aria-hidden="true" />}
@@ -129,35 +130,7 @@ function JobHighlight({ tickets, now }: { tickets: Ticket[]; now: number }) {
             : t('jobs.allScheduledHint')
         }
       />
-    </div>
-  )
-}
-
-type HighlightItemProps = {
-  to?: string
-  icon: ReactNode
-  title: string
-  text: string
-}
-
-function HighlightItem({ to, icon, title, text }: HighlightItemProps) {
-  const content = (
-    <>
-      <span className="job-highlight-icon">{icon}</span>
-      <span className="job-highlight-text">
-        <span className="job-highlight-title">{title}</span>
-        <span className="job-highlight-sub">{text}</span>
-      </span>
-      {to && <ChevronRight size={20} aria-hidden="true" />}
-    </>
-  )
-
-  return to ? (
-    <Link to={to} className="job-highlight-item">
-      {content}
-    </Link>
-  ) : (
-    <div className="job-highlight-item">{content}</div>
+    </HighlightStrip>
   )
 }
 

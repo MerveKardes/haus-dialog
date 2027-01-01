@@ -107,3 +107,133 @@
   color: var(--status-open-text);
   font-size: 14px;
 }
+
+.appointment-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+}
+
+.appointment-box.confirmed {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  background: var(--status-in-progress-bg);
+  color: var(--status-in-progress-text);
+}
+
+.appointment-box.waiting {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+
+.ticket-detail-section .appointment-box p {
+  margin: 0;
+}
+
+.appointment-box-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.appointment-box-value {
+  font-weight: 700;
+}
+
+.appointment-proposals {
+  margin: 0;
+  padding-left: 20px;
+  font-weight: 600;
+}
+
+.ticket-detail-highlight {
+  margin-top: 16px;
+}
+
+.ticket-detail-section .ticket-appointment-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--status-in-progress-text);
+}
+
+.ticket-proposals {
+  margin-top: 12px;
+}
+
+.pick-appointment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pick-appointment fieldset {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.pick-appointment legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.pick-appointment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pick-appointment-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--min-touch);
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pick-appointment-option:hover {
+  border-color: var(--color-accent);
+}
+
+.pick-appointment-option:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+
+.pick-appointment-option.past {
+  color: var(--color-text-muted);
+  font-weight: 500;
+  cursor: not-allowed;
+}
+
+.pick-appointment-option.past:hover {
+  border-color: var(--color-border);
+}
+
+.pick-appointment-option input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.pick-appointment .ticket-detail-hint,
+.pick-appointment .ticket-detail-error {
+  align-self: stretch;
+  margin: 0;
+}

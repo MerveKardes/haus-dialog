@@ -72,7 +72,8 @@
     "TICKET_NOT_IN_PROGRESS": "Diese Meldung ist nicht mehr in Bearbeitung.",
     "INVALID_APPOINTMENT_WINDOW": "Das Ende eines Termins muss nach seinem Beginn liegen.",
     "APPOINTMENT_IN_PAST": "Ein Termin liegt in der Vergangenheit.",
-    "APPOINTMENT_SLOT_TAKEN": "In diesem Zeitfenster haben Sie schon einen anderen Termin."
+    "APPOINTMENT_SLOT_TAKEN": "In diesem Zeitfenster haben Sie schon einen anderen Termin.",
+    "PROPOSAL_NOT_FOUND": "Dieser Terminvorschlag gilt nicht mehr. Bitte laden Sie die Seite neu."
   },
   "dashboard": {
     "title": "Übersicht",
@@ -90,7 +91,9 @@
     "categoryFilter": "Kategorie",
     "resetFilters": "Filter zurücksetzen",
     "craftsman": "Handwerker: {{company}}",
-    "noCraftsman": "Noch kein Handwerker"
+    "noCraftsman": "Noch kein Handwerker",
+    "chooseAppointment_one": "Bitte Termin wählen · {{count}} Vorschlag",
+    "chooseAppointment_other": "Bitte Termin wählen · {{count}} Vorschläge"
   },
   "ticketForm": {
     "title": "Schaden melden",
@@ -128,7 +131,32 @@
     "markDone": "Als erledigt markieren",
     "reopen": "Wieder öffnen",
     "markedDone": "Meldung erledigt",
-    "reopened": "Meldung wieder geöffnet"
+    "reopened": "Meldung wieder geöffnet",
+    "appointmentLine": "{{company}} · Termin {{window}}",
+    "proposalsWaiting": "Vorgeschlagen, die Mieter wählen noch aus:",
+    "noAppointmentTenant": "Noch kein Termin. Der Handwerker schlägt Ihnen bald Termine vor.",
+    "noAppointmentManager": "Der Handwerker hat noch keine Termine vorgeschlagen.",
+    "stripComes": "{{company}} kommt {{window}}",
+    "stripBeHome": "Bitte seien Sie in diesem Zeitfenster zu Hause.",
+    "stripChoose": "Bitte Termin wählen",
+    "stripProposals_one": "{{company}} hat {{count}} Termin vorgeschlagen.",
+    "stripProposals_other": "{{company}} hat {{count}} Termine vorgeschlagen.",
+    "changeAppointmentHint": "Termin passt doch nicht? Schreiben Sie unten einen Kommentar, dann schlägt der Handwerker neue Termine vor."
+  },
+  "pickAppointment": {
+    "title": "Welcher Termin passt Ihnen?",
+    "hint": "Passt keiner? Schreiben Sie unten einen Kommentar, dann schlägt der Handwerker neue Termine vor.",
+    "submit": "Termin bestätigen",
+    "saving": "Wird bestätigt...",
+    "picked": "Termin bestätigt",
+    "slotTaken": "Dieser Termin ist beim Handwerker nicht mehr frei. Bitte wählen Sie einen anderen oder schreiben Sie einen Kommentar.",
+    "past": "vorbei"
+  },
+  "progress": {
+    "label": "Fortschritt",
+    "reported": "Gemeldet",
+    "inProgress": "In Bearbeitung",
+    "done": "Erledigt"
   },
   "comments": {
     "title": "Kommentare",

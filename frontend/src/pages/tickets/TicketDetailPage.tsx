@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
-import { MapPin } from 'lucide-react'
+import { CalendarClock, CalendarPlus, MapPin } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { getTicket, updateTicketStatus } from '../../api/tickets'
 import type { Ticket, TicketStatus } from '../../types/ticket'
 import CommentThread from '../../components/CommentThread'
+import { HighlightItem, HighlightStrip } from '../../components/HighlightStrip'
 import StatusBadge from '../../components/StatusBadge'
+import TicketProgress from '../../components/TicketProgress'
 import { useAuth } from '../../context/useAuth'
 import { errorMessage } from '../../utils/errorMessage'
+import { formatAppointmentWindow } from '../../utils/format'
 import { ticketMeta } from '../../utils/ticketMeta'
 import AssignCraftsmanForm from './AssignCraftsmanForm'
+import PickAppointmentForm from './PickAppointmentForm'
 import './TicketDetailPage.css'
 
 function TicketDetailPage() {
@@ -20,8 +24,10 @@ function TicketDetailPage() {
   const listSearch = (useLocation().state as { listSearch?: string } | null)?.listSearch
   const { role } = useAuth()
   const isManager = role === 'MANAGER'
+  const isTenant = role === 'TENANT'
 
   const [ticket, setTicket] = useState<Ticket | null>(null)
+  const [loadedAt, setLoadedAt] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [notFound, setNotFound] = useState(false)
@@ -48,6 +54,7 @@ function TicketDetailPage() {
 
         if (!ignore) {
           setTicket(data)
+          setLoadedAt(Date.now())
         }
       } catch (err) {
         if (!ignore) {
@@ -126,6 +133,10 @@ function TicketDetailPage() {
         {ticketMeta(ticket, t, i18n.resolvedLanguage ?? 'de', isManager)}
       </p>
 
+      <TicketProgress ticket={ticket} />
+
+      {isTenant && <TenantHighlight ticket={ticket} now={loadedAt} />}
+
       <div className="ticket-detail-section">
         <h2>{t('ticketDetail.description')}</h2>
         <p className="ticket-detail-description">{ticket.description}</p>
@@ -134,11 +145,7 @@ function TicketDetailPage() {
       {!isPayment && (
         <div className="ticket-detail-section">
           <h2>{t('ticketDetail.craftsman')}</h2>
-          <p>
-            {ticket.assignee
-              ? `${ticket.assignee.companyName} · ${t(`trade.${ticket.assignee.trade}`)}`
-              : t('ticketDetail.noCraftsman')}
-          </p>
+          <CraftsmanInfo ticket={ticket} isTenant={isTenant} now={loadedAt} onChange={setTicket} />
         </div>
       )}
 
@@ -188,6 +195,114 @@ function TicketDetailPage() {
         <CommentThread ticketId={ticket.id} />
       </div>
     </section>
+  )
+}
+
+type TenantHighlightProps = {
+  ticket: Ticket
+  now: number
+}
+
+function TenantHighlight({ ticket, now }: TenantHighlightProps) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? 'de'
+
+  if (ticket.status !== 'IN_PROGRESS' || !ticket.assignee) return null
+  const company = ticket.assignee.companyName
+
+  let item = null
+  if (ticket.appointmentFrom && ticket.appointmentTo) {
+    if (Date.parse(ticket.appointmentTo) > now) {
+      item = (
+        <HighlightItem
+          icon={<CalendarClock size={22} aria-hidden="true" />}
+          title={t('ticketDetail.stripComes', {
+            company,
+            window: formatAppointmentWindow(ticket.appointmentFrom, ticket.appointmentTo, language),
+          })}
+          text={t('ticketDetail.stripBeHome')}
+        />
+      )
+    }
+  } else if (ticket.proposals.length > 0) {
+    item = (
+      <HighlightItem
+        icon={<CalendarPlus size={22} aria-hidden="true" />}
+        title={t('ticketDetail.stripChoose')}
+        text={t('ticketDetail.stripProposals', { company, count: ticket.proposals.length })}
+      />
+    )
+  }
+
+  if (!item) return null
+
+  return (
+    <div className="ticket-detail-highlight">
+      <HighlightStrip>{item}</HighlightStrip>
+    </div>
+  )
+}
+
+type CraftsmanInfoProps = {
+  ticket: Ticket
+  isTenant: boolean
+  now: number
+  onChange: (ticket: Ticket) => void
+}
+
+function CraftsmanInfo({ ticket, isTenant, now, onChange }: CraftsmanInfoProps) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? 'de'
+
+  if (!ticket.assignee) {
+    return <p>{t('ticketDetail.noCraftsman')}</p>
+  }
+
+  const company = ticket.assignee.companyName
+  const active = ticket.status === 'IN_PROGRESS'
+
+  if (active && ticket.appointmentFrom && ticket.appointmentTo) {
+    return (
+      <>
+        <p className="ticket-appointment-line">
+          <CalendarClock size={18} aria-hidden="true" />
+          {t('ticketDetail.appointmentLine', {
+            company,
+            window: formatAppointmentWindow(ticket.appointmentFrom, ticket.appointmentTo, language),
+          })}
+        </p>
+        {isTenant && <p className="ticket-detail-hint">{t('ticketDetail.changeAppointmentHint')}</p>}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <p>{`${company} · ${t(`trade.${ticket.assignee.trade}`)}`}</p>
+
+      {active && ticket.proposals.length > 0 && isTenant && (
+        <PickAppointmentForm ticket={ticket} now={now} onPicked={onChange} />
+      )}
+
+      {active && ticket.proposals.length > 0 && !isTenant && (
+        <div className="appointment-box waiting ticket-proposals">
+          <p className="appointment-box-label">{t('ticketDetail.proposalsWaiting')}</p>
+          <ul className="appointment-proposals">
+            {ticket.proposals.map((proposal) => (
+              <li key={proposal.id}>
+                {formatAppointmentWindow(proposal.appointmentFrom, proposal.appointmentTo, language)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {active && ticket.proposals.length === 0 && (
+        <p className="ticket-detail-hint">
+          {isTenant ? t('ticketDetail.noAppointmentTenant') : t('ticketDetail.noAppointmentManager')}
+        </p>
+      )}
+    </>
   )
 }
 
