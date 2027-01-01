@@ -49,3 +49,23 @@ export function formatAppointmentWindow(from: string, to: string, language: stri
   }).format(start)
   return `${day}, ${formatTimeRange(start, new Date(to), language)}`
 }
+
+// Date without time, "2027-01-15": de → "Fr., 15.01.2027", en → "Fri, 15/01/2027"
+export function formatEventDate(isoDate: string, language: string): string {
+  const locale = language === 'en' ? 'en-GB' : 'de-DE'
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(isoDate))
+}
+
+// Date without time, "2027-12-01": de → "Dez", en → "Dec"
+export function formatEventMonth(isoDate: string, language: string): string {
+  const locale = language === 'en' ? 'en-GB' : 'de-DE'
+  return new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
+    .format(new Date(isoDate))
+    .replace('.', '')
+}

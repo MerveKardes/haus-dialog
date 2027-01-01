@@ -2,6 +2,9 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import AuthProvider from './context/AuthProvider'
+import AnnouncementCreatePage from './pages/board/AnnouncementCreatePage'
+import AnnouncementEditPage from './pages/board/AnnouncementEditPage'
+import BoardPage from './pages/board/BoardPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import CraftsmenPage from './pages/craftsmen/CraftsmenPage'
 import DashboardPage from './pages/DashboardPage'
@@ -27,7 +30,7 @@ function App() {
               <Route element={<ProtectedRoute roles={['TENANT', 'MANAGER']} />}>
                 <Route path="meldungen" element={<TicketListPage />} />
                 <Route path="meldungen/:id" element={<TicketDetailPage />} />
-                <Route path="aushang" element={<ComingSoonPage title="nav.board" />} />
+                <Route path="aushang" element={<BoardPage />} />
                 <Route path="hinweise" element={<ComingSoonPage title="nav.neighborhood" />} />
               </Route>
 
@@ -38,6 +41,8 @@ function App() {
               </Route>
 
               <Route element={<ProtectedRoute roles={['MANAGER']} />}>
+                <Route path="aushang/neu" element={<AnnouncementCreatePage />} />
+                <Route path="aushang/:id/bearbeiten" element={<AnnouncementEditPage />} />
                 <Route path="verwaltung/handwerker" element={<CraftsmenPage />} />
                 <Route path="verwaltung/zahlungen" element={<ComingSoonPage title="nav.payments" />} />
                 <Route path="verwaltung/haeuser" element={<ComingSoonPage title="nav.buildings" />} />

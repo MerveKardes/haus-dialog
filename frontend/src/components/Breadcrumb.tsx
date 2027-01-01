@@ -35,7 +35,9 @@ function Breadcrumb() {
       crumbs.push({ label: t('breadcrumb.number', { id: rest }) })
     } else if (/^\d+\/bearbeiten$/.test(rest)) {
       const id = rest.split('/')[0]
-      crumbs.push({ label: t('breadcrumb.number', { id }), to: `${item.to}/${id}` })
+      if (item.to !== '/aushang') {
+        crumbs.push({ label: t('breadcrumb.number', { id }), to: `${item.to}/${id}` })
+      }
       crumbs.push({ label: t('breadcrumb.edit') })
     }
   } else {

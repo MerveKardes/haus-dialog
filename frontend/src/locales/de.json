@@ -76,7 +76,9 @@
     "APPOINTMENT_SLOT_TAKEN": "In diesem Zeitfenster haben Sie schon einen anderen Termin.",
     "PROPOSAL_NOT_FOUND": "Dieser Terminvorschlag gilt nicht mehr. Bitte laden Sie die Seite neu.",
     "TICKET_NOT_EDITABLE": "Diese Meldung wird schon bearbeitet und kann nicht mehr geändert werden. Weitere Informationen schreiben Sie bitte als Kommentar.",
-    "CLOSE_REASON_REQUIRED": "Bitte geben Sie einen Grund an, warum die Meldung ohne Handwerker geschlossen wird."
+    "CLOSE_REASON_REQUIRED": "Bitte geben Sie einen Grund an, warum die Meldung ohne Handwerker geschlossen wird.",
+    "ANNOUNCEMENT_NOT_FOUND": "Dieser Aushang wurde nicht gefunden.",
+    "BUILDING_NOT_FOUND": "Dieses Haus wurde nicht gefunden."
   },
   "dashboard": {
     "title": "Übersicht",
@@ -256,6 +258,44 @@
     "saving": "Wird gespeichert...",
     "markedDone": "Auftrag erledigt"
   },
+  "board": {
+    "upcoming": "Demnächst",
+    "new": "Neuer Aushang",
+    "categoryFilter": "Nach Kategorie filtern",
+    "all": "Alle",
+    "empty": "Keine Aushänge gefunden.",
+    "wholeComplex": "Ganze Anlage",
+    "postedOn": "ausgehängt am {{date}}",
+    "edit": "Bearbeiten",
+    "editLabel": "„{{title}}“ bearbeiten",
+    "delete": "Löschen",
+    "deleteLabel": "„{{title}}“ löschen",
+    "deleteConfirm": "Diesen Aushang endgültig löschen?",
+    "deleting": "Wird gelöscht...",
+    "deleted": "Aushang gelöscht",
+    "cancel": "Abbrechen"
+  },
+  "announcementForm": {
+    "createTitle": "Neuer Aushang",
+    "editTitle": "Aushang bearbeiten",
+    "back": "← Zurück zu den Aushängen",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "z. B. Tiefgaragenreinigung",
+    "bodyLabel": "Text",
+    "categoryLabel": "Kategorie",
+    "choose": "Bitte auswählen",
+    "eventDateLabel": "Datum (optional)",
+    "eventDateHint": "Mit Datum erscheint der Aushang bis zu diesem Tag unter „Demnächst“.",
+    "buildingLabel": "Für wen?",
+    "buildingsError": "Die Häuser konnten nicht geladen werden. Bitte laden Sie die Seite neu.",
+    "create": "Aushang veröffentlichen",
+    "creating": "Wird veröffentlicht...",
+    "created": "Aushang veröffentlicht",
+    "save": "Änderungen speichern",
+    "saving": "Wird gespeichert...",
+    "saved": "Aushang gespeichert",
+    "cancel": "Abbrechen"
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "backHome": "Zur Übersicht"
@@ -287,6 +327,13 @@
     "STAIRWELL": "Treppenhaus",
     "ENTRANCE": "Eingang",
     "BASEMENT": "Keller"
+  },
+  "announcementCategory": {
+    "GARAGE": "Tiefgarage",
+    "WASTE": "Müll",
+    "KITA": "Kita",
+    "MAINTENANCE": "Wartung",
+    "GENERAL": "Allgemein"
   },
   "comingSoon": {
     "text": "Dieser Bereich folgt in einer der nächsten Wochen."

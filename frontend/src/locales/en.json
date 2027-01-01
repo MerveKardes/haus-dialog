@@ -76,7 +76,9 @@
     "APPOINTMENT_SLOT_TAKEN": "You already have another appointment in this time window.",
     "PROPOSAL_NOT_FOUND": "This proposed appointment is no longer valid. Please reload the page.",
     "TICKET_NOT_EDITABLE": "This request is already being handled and can no longer be changed. Please add further information as a comment.",
-    "CLOSE_REASON_REQUIRED": "Please give a reason for closing the request without a craftsman."
+    "CLOSE_REASON_REQUIRED": "Please give a reason for closing the request without a craftsman.",
+    "ANNOUNCEMENT_NOT_FOUND": "This notice was not found.",
+    "BUILDING_NOT_FOUND": "This building was not found."
   },
   "dashboard": {
     "title": "Overview",
@@ -256,6 +258,44 @@
     "saving": "Saving...",
     "markedDone": "Job completed"
   },
+  "board": {
+    "upcoming": "Coming up",
+    "new": "New notice",
+    "categoryFilter": "Filter by category",
+    "all": "All",
+    "empty": "No notices found.",
+    "wholeComplex": "Whole complex",
+    "postedOn": "posted on {{date}}",
+    "edit": "Edit",
+    "editLabel": "Edit “{{title}}”",
+    "delete": "Delete",
+    "deleteLabel": "Delete “{{title}}”",
+    "deleteConfirm": "Delete this notice permanently?",
+    "deleting": "Deleting...",
+    "deleted": "Notice deleted",
+    "cancel": "Cancel"
+  },
+  "announcementForm": {
+    "createTitle": "New notice",
+    "editTitle": "Edit notice",
+    "back": "← Back to the notices",
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. Garage cleaning",
+    "bodyLabel": "Text",
+    "categoryLabel": "Category",
+    "choose": "Please choose",
+    "eventDateLabel": "Date (optional)",
+    "eventDateHint": "With a date, the notice appears under “Coming up” until that day.",
+    "buildingLabel": "For whom?",
+    "buildingsError": "The buildings could not be loaded. Please reload the page.",
+    "create": "Publish notice",
+    "creating": "Publishing...",
+    "created": "Notice published",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "saved": "Notice saved",
+    "cancel": "Cancel"
+  },
   "notFound": {
     "title": "Page not found",
     "backHome": "Back to overview"
@@ -287,6 +327,13 @@
     "STAIRWELL": "Stairwell",
     "ENTRANCE": "Entrance",
     "BASEMENT": "Basement"
+  },
+  "announcementCategory": {
+    "GARAGE": "Garage",
+    "WASTE": "Waste",
+    "KITA": "Kita",
+    "MAINTENANCE": "Maintenance",
+    "GENERAL": "General"
   },
   "comingSoon": {
     "text": "This area follows in one of the next weeks."
