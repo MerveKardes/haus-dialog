@@ -24,8 +24,11 @@ function TicketProgress({ ticket }: TicketProgressProps) {
     { status: 'IN_PROGRESS', label: t('progress.inProgress'), date: ticket.assignedAt },
     { status: 'DONE', label: t('progress.done'), date: ticket.doneAt },
   ]
+  const closedWithoutCraftsman = ticket.status === 'DONE' && !ticket.assignedAt
   const visibleSteps =
-    ticket.category === 'PAYMENT' ? steps.filter((step) => step.status !== 'IN_PROGRESS') : steps
+    ticket.category === 'PAYMENT' || closedWithoutCraftsman
+      ? steps.filter((step) => step.status !== 'IN_PROGRESS')
+      : steps
   const current = STATUS_ORDER[ticket.status]
 
   return (

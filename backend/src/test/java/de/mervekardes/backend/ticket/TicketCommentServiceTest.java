@@ -56,7 +56,7 @@ class TicketCommentServiceTest {
 
     @BeforeEach
     void setUp() {
-        TicketService ticketService = new TicketService(ticketRepository, appUserRepository, new TicketMapper(),
+        TicketService ticketService = new TicketService(ticketRepository, ticketCommentRepository, appUserRepository, new TicketMapper(),
                 Clock.fixed(NOW, ZoneOffset.UTC));
         ticketCommentService = new TicketCommentService(ticketCommentRepository, appUserRepository, ticketService);
 

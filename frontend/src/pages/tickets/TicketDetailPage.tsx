@@ -15,6 +15,7 @@ import { errorMessage } from '../../utils/errorMessage'
 import { formatAppointmentWindow } from '../../utils/format'
 import { ticketMeta } from '../../utils/ticketMeta'
 import AssignCraftsmanForm from './AssignCraftsmanForm'
+import CloseTicketForm from './CloseTicketForm'
 import PickAppointmentForm from './PickAppointmentForm'
 import './TicketDetailPage.css'
 
@@ -115,8 +116,7 @@ function TicketDetailPage() {
   }
 
   const isPayment = ticket.category === 'PAYMENT'
-  const canMarkDone =
-    ticket.status === 'IN_PROGRESS' || (isPayment && ticket.status === 'OPEN')
+  const canMarkDone = ticket.status === 'IN_PROGRESS'
   const canReopen = ticket.status === 'DONE'
 
   return (
@@ -165,6 +165,8 @@ function TicketDetailPage() {
         />
       )}
 
+      {isManager && ticket.status === 'OPEN' && <CloseTicketForm ticket={ticket} onClosed={setTicket} />}
+
       {isManager && (canMarkDone || canReopen) && (
         <div className="ticket-detail-section">
           <h2>{t('ticketDetail.actionsTitle')}</h2>
@@ -200,7 +202,7 @@ function TicketDetailPage() {
 
       <div className="ticket-detail-section">
         <h2>{t('comments.title')}</h2>
-        <CommentThread ticketId={ticket.id} />
+        <CommentThread key={ticket.status} ticketId={ticket.id} />
       </div>
     </section>
   )

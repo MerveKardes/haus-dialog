@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -58,6 +59,9 @@ class TicketServiceTest {
     private TicketRepository ticketRepository;
 
     @Mock
+    private TicketCommentRepository ticketCommentRepository;
+
+    @Mock
     private AppUserRepository appUserRepository;
 
     private TicketService ticketService;
@@ -71,7 +75,7 @@ class TicketServiceTest {
 
     @BeforeEach
     void setUp() {
-        ticketService = new TicketService(ticketRepository, appUserRepository, new TicketMapper(),
+        ticketService = new TicketService(ticketRepository, ticketCommentRepository, appUserRepository, new TicketMapper(),
                 Clock.fixed(NOW, ZoneOffset.UTC));
 
         apartment = new Apartment(new Building("Haus 7", "Lindenhofstraße 7"), "3B", 3);
@@ -342,7 +346,7 @@ class TicketServiceTest {
             OPEN        | IN_PROGRESS | MANAGER   | false
             OPEN        | DONE        | TENANT    | false
             OPEN        | DONE        | CRAFTSMAN | false
-            OPEN        | DONE        | MANAGER   | false
+            OPEN        | DONE        | MANAGER   | true
             IN_PROGRESS | OPEN        | TENANT    | false
             IN_PROGRESS | OPEN        | CRAFTSMAN | false
             IN_PROGRESS | OPEN        | MANAGER   | false
@@ -369,7 +373,7 @@ class TicketServiceTest {
         ticket.setAssignee(craftsman);
         ticket.setStatus(from);
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
-        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(to);
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(to, "Erledigt");
 
         if (allowed) {
             when(ticketRepository.save(ticket)).thenReturn(ticket);
@@ -396,7 +400,7 @@ class TicketServiceTest {
         when(ticketRepository.save(ticket)).thenReturn(ticket);
 
         TicketResponse result = ticketService.updateStatus(
-                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE));
+                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE, null));
 
         assertThat(result.status()).isEqualTo(TicketStatus.DONE);
         assertThat(result.doneAt()).isEqualTo(NOW);
@@ -414,7 +418,7 @@ class TicketServiceTest {
         when(ticketRepository.save(ticket)).thenReturn(ticket);
 
         TicketResponse result = ticketService.updateStatus(
-                craftsman.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE));
+                craftsman.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE, null));
 
         assertThat(result.status()).isEqualTo(TicketStatus.DONE);
         assertThat(ticket.getDoneAt()).isEqualTo(NOW);
@@ -429,11 +433,65 @@ class TicketServiceTest {
         when(ticketRepository.save(ticket)).thenReturn(ticket);
 
         TicketResponse result = ticketService.updateStatus(
-                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE));
+                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE, "Zahlung am 03.08. gebucht"));
 
         assertThat(result.status()).isEqualTo(TicketStatus.DONE);
         assertThat(ticket.getDoneAt()).isEqualTo(NOW);
         assertThat(ticket.getAssignee()).isNull();
+    }
+
+    @Test
+    void updateStatus_openTicketToDoneAsManager_savesTrimmedReasonAsCommentAndLeavesAssigneeEmpty() {
+        loggedIn(manager);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(
+                TicketStatus.DONE, "  Doppelt gemeldet, siehe Meldung Nr. 19  ");
+
+        TicketResponse result = ticketService.updateStatus(manager.getEmail(), 1L, request);
+
+        ArgumentCaptor<TicketComment> captor = ArgumentCaptor.forClass(TicketComment.class);
+        verify(ticketCommentRepository).save(captor.capture());
+        TicketComment comment = captor.getValue();
+        assertThat(comment.getBody()).isEqualTo("Doppelt gemeldet, siehe Meldung Nr. 19");
+        assertThat(comment.getAuthor()).isSameAs(manager);
+        assertThat(comment.getTicket()).isSameAs(ticket);
+        assertThat(result.status()).isEqualTo(TicketStatus.DONE);
+        assertThat(ticket.getDoneAt()).isEqualTo(NOW);
+        assertThat(ticket.getAssignee()).isNull();
+        assertThat(ticket.getAssignedAt()).isNull();
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "   "})
+    void updateStatus_openTicketToDoneWithoutReason_throwsBadRequestAndSavesNothing(String reason) {
+        loggedIn(manager);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE, reason);
+
+        assertThatThrownBy(() -> ticketService.updateStatus(manager.getEmail(), 1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "CLOSE_REASON_REQUIRED");
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.OPEN);
+        assertThat(ticket.getDoneAt()).isNull();
+        verify(ticketRepository, never()).save(any());
+        verify(ticketCommentRepository, never()).save(any());
+    }
+
+    @Test
+    void updateStatus_inProgressToDoneWithoutReason_savesNoComment() {
+        loggedIn(craftsman);
+        Ticket ticket = inProgressTicketAssignedTo(craftsman);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+
+        ticketService.updateStatus(craftsman.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.DONE, null));
+
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.DONE);
+        verify(ticketCommentRepository, never()).save(any());
     }
 
     @Test
@@ -442,7 +500,7 @@ class TicketServiceTest {
         Ticket ticket = ticketCreatedBy(1L, tenant);
         ticket.setCategory(TicketCategory.PAYMENT);
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
-        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE);
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE, null);
 
         assertThatThrownBy(() -> ticketService.updateStatus(tenant.getEmail(), 1L, request))
                 .isInstanceOf(BadRequestException.class)
@@ -466,7 +524,7 @@ class TicketServiceTest {
         when(ticketRepository.save(ticket)).thenReturn(ticket);
 
         TicketResponse result = ticketService.updateStatus(
-                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.OPEN));
+                manager.getEmail(), 1L, new UpdateTicketStatusRequest(TicketStatus.OPEN, null));
 
         assertThat(result.status()).isEqualTo(TicketStatus.OPEN);
         assertThat(result.assignee()).isNull();
@@ -485,7 +543,7 @@ class TicketServiceTest {
         ticket.setStatus(TicketStatus.IN_PROGRESS);
         ticket.setAssignee(craftsman);
         when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
-        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE);
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE, null);
 
         assertThatThrownBy(() -> ticketService.updateStatus(otherCraftsman.getEmail(), 1L, request))
                 .isInstanceOf(ForbiddenException.class);
@@ -498,7 +556,7 @@ class TicketServiceTest {
     void updateStatus_whenTicketDoesNotExist_throwsNotFoundException() {
         loggedIn(manager);
         when(ticketRepository.findById(99L)).thenReturn(Optional.empty());
-        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE);
+        UpdateTicketStatusRequest request = new UpdateTicketStatusRequest(TicketStatus.DONE, null);
 
         assertThatThrownBy(() -> ticketService.updateStatus(manager.getEmail(), 99L, request))
                 .isInstanceOf(NotFoundException.class);

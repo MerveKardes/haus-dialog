@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -36,10 +37,12 @@ public class TicketService {
     private static final String APPOINTMENT_SLOT_TAKEN = "APPOINTMENT_SLOT_TAKEN";
     private static final String PROPOSAL_NOT_FOUND = "PROPOSAL_NOT_FOUND";
     private static final String TICKET_NOT_EDITABLE = "TICKET_NOT_EDITABLE";
+    private static final String CLOSE_REASON_REQUIRED = "CLOSE_REASON_REQUIRED";
 
     private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
 
     private final TicketRepository ticketRepository;
+    private final TicketCommentRepository ticketCommentRepository;
     private final AppUserRepository appUserRepository;
     private final TicketMapper ticketMapper;
     private final Clock clock;
@@ -110,6 +113,7 @@ public class TicketService {
         return ticketMapper.toResponse(ticketRepository.save(ticket));
     }
 
+    @Transactional
     public TicketResponse updateStatus(String email, Long id, UpdateTicketStatusRequest request) {
         AppUser currentUser = findUser(email);
         Ticket ticket = findAccessibleTicket(currentUser, id);
@@ -121,13 +125,26 @@ public class TicketService {
                     "Ticket " + id + " cannot change from " + ticket.getStatus() + " to " + targetStatus);
         }
 
+        String reason = request.reason() == null ? "" : request.reason().strip();
+
+        if (ticket.getStatus() == TicketStatus.OPEN && targetStatus == TicketStatus.DONE && reason.isEmpty()) {
+            throw new BadRequestException(CLOSE_REASON_REQUIRED,
+                    "Closing ticket " + id + " without a craftsman needs a reason");
+        }
+
         if (targetStatus == TicketStatus.DONE) {
             markDone(ticket);
         } else {
             reopen(ticket);
         }
 
-        return ticketMapper.toResponse(ticketRepository.save(ticket));
+        Ticket saved = ticketRepository.save(ticket);
+
+        if (!reason.isEmpty()) {
+            ticketCommentRepository.save(new TicketComment(saved, currentUser, reason));
+        }
+
+        return ticketMapper.toResponse(saved);
     }
 
     public TicketResponse assignCraftsman(Long id, AssignTicketRequest request) {
@@ -241,8 +258,7 @@ public class TicketService {
         TicketStatus from = ticket.getStatus();
         return switch (to) {
             case DONE -> (from == TicketStatus.IN_PROGRESS && (role == Role.MANAGER || role == Role.CRAFTSMAN))
-                    || (from == TicketStatus.OPEN && ticket.getCategory() == TicketCategory.PAYMENT
-                    && role == Role.MANAGER);
+                    || (from == TicketStatus.OPEN && role == Role.MANAGER);
             case OPEN -> from == TicketStatus.DONE && role == Role.MANAGER;
             case IN_PROGRESS -> false;
         };

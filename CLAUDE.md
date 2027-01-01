@@ -37,6 +37,7 @@ Craftsmen never see rent data, neighborhood posts or tickets that are not assign
 
 ```
 OPEN ──(manager assigns craftsman)──> IN_PROGRESS ──(craftsman or manager)──> DONE
+ └──────────────────────(manager closes with a reason)───────────────────────┘
 ```
 
 - Assigning a craftsman sets the status to `IN_PROGRESS` and sets `assigned_at`.
@@ -46,7 +47,7 @@ OPEN ──(manager assigns craftsman)──> IN_PROGRESS ──(craftsman or ma
   - If no window fits, the tenant writes a comment and the craftsman sends new proposals; there is no separate "reject" step.
   - A proposal is not a reservation. To avoid double bookings, a window that overlaps a confirmed appointment of the same craftsman on another ticket is rejected with 400 `APPOINTMENT_SLOT_TAKEN`, both when proposing and when the tenant picks (two windows overlap if each starts before the other ends).
   - A full availability calendar for craftsmen is deliberately out of scope: they are external companies with their own calendars.
-- Only the assigned craftsman or a manager may set `DONE`; this sets `done_at`. `PAYMENT` tickets are never assigned, so a manager closes them directly (`OPEN` → `DONE`). A manager may reopen a ticket (`DONE` → `OPEN`), which clears `assignee_id`, `assigned_at`, `done_at`, the appointment and its proposals. Assigning a different craftsman also clears the appointment and its proposals.
+- Only the assigned craftsman or a manager may set `DONE`; this sets `done_at`. A manager may also close an `OPEN` ticket directly (`OPEN` → `DONE`) without a craftsman, e.g. a duplicate report, a problem that solved itself or no actual damage; `PAYMENT` tickets are never assigned and are always closed this way. This needs a `reason` in `PATCH /api/tickets/{id}/status` (otherwise 400 `CLOSE_REASON_REQUIRED`); the service saves it as the manager's ticket comment in the same transaction, so the tenant sees why the ticket was closed. `assignee_id` and `assigned_at` stay empty. A manager may reopen a ticket (`DONE` → `OPEN`), which clears `assignee_id`, `assigned_at`, `done_at`, the appointment and its proposals. Assigning a different craftsman also clears the appointment and its proposals.
 - The tenant's progress bar ("Gemeldet · 24.11. → In Bearbeitung · 25.11. → Erledigt") uses `created_at`, `assigned_at` and `done_at`.
 - Invalid transitions return 400.
 - A tenant or craftsman opening a ticket that is not theirs (or not assigned to them) gets 403 `TICKET_ACCESS_DENIED`, not 404; this matches the 403 for editing a foreign ticket.
@@ -140,7 +141,7 @@ The Kita is run by a separate provider (Träger), not by the property management
 | GET | `/api/tickets/{id}` | owner, assigned craftsman, manager |
 | POST | `/api/tickets` | tenant |
 | PUT | `/api/tickets/{id}` | owner (tenant), only while `OPEN` |
-| PATCH | `/api/tickets/{id}/status` | manager, assigned craftsman (only `DONE`) |
+| PATCH | `/api/tickets/{id}/status` (optional `reason`, required for `OPEN` → `DONE`) | manager, assigned craftsman (only `DONE`) |
 | PATCH | `/api/tickets/{id}/assignee` | manager |
 | PUT | `/api/tickets/{id}/appointment-proposals` | assigned craftsman, manager |
 | PATCH | `/api/tickets/{id}/appointment` (picks a proposal) | owner (tenant) |

@@ -106,6 +106,38 @@
   color: var(--color-text);
 }
 
+.close-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.close-ticket .ticket-detail-hint,
+.close-ticket .ticket-detail-error {
+  margin: 0;
+}
+
+.close-ticket textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.close-ticket textarea:focus {
+  outline: 2px solid var(--color-accent-tint);
+  border-color: var(--color-accent);
+}
+
+.close-ticket .button {
+  align-self: flex-start;
+}
+
 .ticket-detail-actions {
   display: flex;
   flex-wrap: wrap;

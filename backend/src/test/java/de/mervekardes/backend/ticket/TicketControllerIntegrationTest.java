@@ -444,7 +444,7 @@ class TicketControllerIntegrationTest {
         mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                { "status": "DONE" }
+                                { "status": "DONE", "reason": "Zahlung am 03.08. gebucht" }
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("DONE"))
@@ -454,7 +454,7 @@ class TicketControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = MANAGER, roles = "MANAGER")
-    void updateStatus_openNonPaymentTicketToDone_returns400() throws Exception {
+    void updateStatus_openTicketToDoneWithoutReason_returns400CloseReasonRequired() throws Exception {
         Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
 
         mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
@@ -463,7 +463,46 @@ class TicketControllerIntegrationTest {
                                 { "status": "DONE" }
                                 """))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("INVALID_STATUS_TRANSITION"));
+                .andExpect(jsonPath("$.code").value("CLOSE_REASON_REQUIRED"));
+
+        assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getStatus()).isEqualTo(TicketStatus.OPEN);
+        assertThat(ticketCommentRepository.count()).isZero();
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void updateStatus_openTicketToDoneWithReason_closesItAndAddsTheReasonAsComment() throws Exception {
+        Ticket ticket = saveTicket("Licht im Treppenhaus", TicketStatus.OPEN);
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "status": "DONE", "reason": "Doppelt gemeldet, siehe Meldung Nr. 19" }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.doneAt").isNotEmpty())
+                .andExpect(jsonPath("$.assignee").isEmpty())
+                .andExpect(jsonPath("$.assignedAt").isEmpty());
+
+        mockMvc.perform(get("/api/tickets/{id}/comments", ticket.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].body").value("Doppelt gemeldet, siehe Meldung Nr. 19"))
+                .andExpect(jsonPath("$[0].authorRole").value("MANAGER"));
+    }
+
+    @Test
+    @WithMockUser(username = MANAGER, roles = "MANAGER")
+    void updateStatus_withTooLongReason_returns400ValidationFailed() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+        String body = "{ \"status\": \"DONE\", \"reason\": \"" + "x".repeat(1001) + "\" }";
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
     }
 
     @Test

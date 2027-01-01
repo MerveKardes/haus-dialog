@@ -75,7 +75,8 @@
     "APPOINTMENT_IN_PAST": "Ein Termin liegt in der Vergangenheit.",
     "APPOINTMENT_SLOT_TAKEN": "In diesem Zeitfenster haben Sie schon einen anderen Termin.",
     "PROPOSAL_NOT_FOUND": "Dieser Terminvorschlag gilt nicht mehr. Bitte laden Sie die Seite neu.",
-    "TICKET_NOT_EDITABLE": "Diese Meldung wird schon bearbeitet und kann nicht mehr geändert werden. Weitere Informationen schreiben Sie bitte als Kommentar."
+    "TICKET_NOT_EDITABLE": "Diese Meldung wird schon bearbeitet und kann nicht mehr geändert werden. Weitere Informationen schreiben Sie bitte als Kommentar.",
+    "CLOSE_REASON_REQUIRED": "Bitte geben Sie einen Grund an, warum die Meldung ohne Handwerker geschlossen wird."
   },
   "dashboard": {
     "title": "Übersicht",
@@ -161,6 +162,15 @@
     "stripProposals_other": "{{company}} hat {{count}} Termine vorgeschlagen.",
     "changeAppointmentHint": "Termin passt doch nicht? Schreiben Sie unten einen Kommentar, dann schlägt der Handwerker neue Termine vor.",
     "edit": "Bearbeiten"
+  },
+  "closeTicket": {
+    "title": "Ohne Handwerker schließen",
+    "titlePayment": "Rückfrage abschließen",
+    "hint": "Der Grund erscheint als Kommentar. So sieht der Mieter, warum die Meldung geschlossen wurde.",
+    "reasonLabel": "Grund",
+    "placeholder": "z. B. Doppelt gemeldet, siehe Meldung Nr. 19",
+    "placeholderPayment": "z. B. Zahlung am 03.08. gebucht, danke für den Hinweis",
+    "submit": "Meldung schließen"
   },
   "pickAppointment": {
     "title": "Welcher Termin passt Ihnen?",

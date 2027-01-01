@@ -28,8 +28,12 @@ export async function updateTicket(id: number, request: UpdateTicketRequest): Pr
   return response.data
 }
 
-export async function updateTicketStatus(id: number, status: TicketStatus): Promise<Ticket> {
-  const response = await client.patch<Ticket>(`/tickets/${id}/status`, { status })
+export async function updateTicketStatus(
+  id: number,
+  status: TicketStatus,
+  reason?: string,
+): Promise<Ticket> {
+  const response = await client.patch<Ticket>(`/tickets/${id}/status`, { status, reason })
   return response.data
 }
 
