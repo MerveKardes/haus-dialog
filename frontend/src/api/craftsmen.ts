@@ -1,8 +1,8 @@
 import client from './client'
 import type { Trade } from '../types/auth'
-import type { Craftsman } from '../types/craftsman'
+import type { CraftsmanSummary } from '../types/craftsman'
 
-export async function getCraftsmen(trade?: Trade): Promise<Craftsman[]> {
-  const response = await client.get<Craftsman[]>('/craftsmen', { params: { trade } })
+export async function getCraftsmen(trade?: Trade): Promise<CraftsmanSummary[]> {
+  const response = await client.get<CraftsmanSummary[]>('/craftsmen', { params: { trade } })
   return response.data
 }

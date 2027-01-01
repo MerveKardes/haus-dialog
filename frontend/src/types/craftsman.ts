@@ -6,3 +6,7 @@ export type Craftsman = {
   companyName: string
   trade: Trade
 }
+
+export type CraftsmanSummary = Craftsman & {
+  openJobs: number
+}

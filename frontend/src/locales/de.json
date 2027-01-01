@@ -117,6 +117,15 @@
     "submitting": "Wird gespeichert...",
     "saved": "Meldung gespeichert"
   },
+  "craftsmen": {
+    "title": "Handwerker",
+    "intro": "Externe Firmen, die in der Wohnanlage Aufträge übernehmen.",
+    "tradeFilter": "Gewerk",
+    "openJobs_one": "{{count}} offener Auftrag",
+    "openJobs_other": "{{count}} offene Aufträge",
+    "noOpenJobs": "Keine offenen Aufträge",
+    "empty": "Für dieses Gewerk gibt es keine Handwerker."
+  },
   "ticketDetail": {
     "back": "← Zurück zu den Meldungen",
     "notFound": "Diese Meldung wurde nicht gefunden.",

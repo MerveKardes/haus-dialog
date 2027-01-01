@@ -278,3 +278,4 @@ Routes (German URLs):
 - Bank CSV import with automatic matching.
 - AI category suggestion (optional, switchable, API cost matters).
 - Waste collection schedule per building (collection days per waste type, bin spot per apartment) for the tenant dashboard box shown in the mockups.
+- **Craftsman management** for the manager: add a craftsman (company, contact name, e-mail, trade) and deactivate instead of delete, because tickets refer to craftsmen. The manager never sets a password; the craftsman sets their own via a one-time setup link. Deactivating is refused while `IN_PROGRESS` tickets are still assigned. Until then craftsmen come from seed data and `/verwaltung/handwerker` stays read-only.

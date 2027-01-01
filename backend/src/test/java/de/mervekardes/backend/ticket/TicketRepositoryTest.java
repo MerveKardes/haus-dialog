@@ -3,6 +3,7 @@ package de.mervekardes.backend.ticket;
 import de.mervekardes.backend.TestcontainersConfiguration;
 import de.mervekardes.backend.building.Apartment;
 import de.mervekardes.backend.building.Building;
+import de.mervekardes.backend.ticket.dto.AssigneeJobCount;
 import de.mervekardes.backend.user.AppUser;
 import de.mervekardes.backend.user.Trade;
 import org.junit.jupiter.api.Test;
@@ -96,6 +97,27 @@ class TicketRepositoryTest {
         assertThat(overlaps(glazier, current, nine.minusSeconds(7_200), nine)).isFalse();
         assertThat(overlaps(plumber, current, nine, twelve)).isFalse();
         assertThat(overlaps(glazier, booked, nine, twelve)).isFalse();
+    }
+
+    @Test
+    void countPerAssignee_countsOnlyTicketsWithThatStatusPerCraftsman() {
+        AppUser glazier = entityManager.persist(AppUser.craftsman(
+                "info@glaserei-schmidt.de", "hash", "Max Schmidt", "Glaserei Schmidt", Trade.GLAZIER));
+        AppUser plumber = entityManager.persist(AppUser.craftsman(
+                "info@sanitaer-yilmaz.de", "hash", "Emre Yılmaz", "Sanitär Yılmaz", Trade.PLUMBER));
+        entityManager.persist(AppUser.craftsman(
+                "info@elektro-wagner.de", "hash", "Lena Wagner", "Elektro Wagner", Trade.ELECTRICIAN));
+        bookedTicket(glazier, null, null);
+        bookedTicket(glazier, null, null);
+        bookedTicket(plumber, null, null);
+        Ticket done = bookedTicket(glazier, null, null);
+        done.setStatus(TicketStatus.DONE);
+        entityManager.persist(new Ticket("Licht defekt", "Ebene -1", TicketCategory.ELECTRICAL, TicketLocation.GARAGE));
+        entityManager.flush();
+
+        assertThat(ticketRepository.countPerAssignee(TicketStatus.IN_PROGRESS)).containsExactlyInAnyOrder(
+                new AssigneeJobCount(glazier.getId(), 2L),
+                new AssigneeJobCount(plumber.getId(), 1L));
     }
 
     private boolean overlaps(AppUser craftsman, Ticket current, Instant from, Instant to) {

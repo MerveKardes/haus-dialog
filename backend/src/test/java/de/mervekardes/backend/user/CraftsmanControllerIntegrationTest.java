@@ -1,6 +1,13 @@
 package de.mervekardes.backend.user;
 
 import de.mervekardes.backend.TestcontainersConfiguration;
+import de.mervekardes.backend.ticket.Ticket;
+import de.mervekardes.backend.ticket.TicketCategory;
+import de.mervekardes.backend.ticket.TicketCommentRepository;
+import de.mervekardes.backend.ticket.TicketLocation;
+import de.mervekardes.backend.ticket.TicketRepository;
+import de.mervekardes.backend.ticket.TicketStatus;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +31,21 @@ class CraftsmanControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private TicketRepository ticketRepository;
+
+    @Autowired
+    private TicketCommentRepository ticketCommentRepository;
+
+    @Autowired
+    private AppUserRepository appUserRepository;
+
+    @BeforeEach
+    void cleanDatabase() {
+        ticketCommentRepository.deleteAll();
+        ticketRepository.deleteAll();
+    }
+
     @Test
     void getCraftsmen_withoutTrade_returnsAllCraftsmenSortedByCompany() throws Exception {
         mockMvc.perform(get("/api/craftsmen"))
@@ -46,8 +68,21 @@ class CraftsmanControllerIntegrationTest {
                 .andExpect(jsonPath("$[0].fullName").value("Max Schmidt"))
                 .andExpect(jsonPath("$[0].companyName").value("Glaserei Schmidt"))
                 .andExpect(jsonPath("$[0].trade").value("GLAZIER"))
+                .andExpect(jsonPath("$[0].openJobs").value(0))
                 .andExpect(jsonPath("$[0].email").doesNotExist())
                 .andExpect(jsonPath("$[0].passwordHash").doesNotExist());
+    }
+
+    @Test
+    void getCraftsmen_countsOnlyInProgressTicketsAsOpenJobs() throws Exception {
+        saveTicket("max.schmidt@glaserei-schmidt.example", TicketStatus.IN_PROGRESS);
+        saveTicket("max.schmidt@glaserei-schmidt.example", TicketStatus.IN_PROGRESS);
+        saveTicket("max.schmidt@glaserei-schmidt.example", TicketStatus.DONE);
+        saveTicket("emre.yilmaz@sanitaer-yilmaz.example", TicketStatus.IN_PROGRESS);
+
+        mockMvc.perform(get("/api/craftsmen"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].openJobs", contains(0, 2, 0, 0, 1)));
     }
 
     @Test
@@ -62,5 +97,13 @@ class CraftsmanControllerIntegrationTest {
         mockMvc.perform(get("/api/craftsmen").param("trade", "ASTRONAUT"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    private void saveTicket(String craftsmanEmail, TicketStatus status) {
+        Ticket ticket = new Ticket("Fenster kaputt", "Glas hat einen Riss",
+                TicketCategory.WINDOWS_DOORS, TicketLocation.APARTMENT);
+        ticket.setStatus(status);
+        ticket.setAssignee(appUserRepository.findByEmail(craftsmanEmail).orElseThrow());
+        ticketRepository.save(ticket);
     }
 }

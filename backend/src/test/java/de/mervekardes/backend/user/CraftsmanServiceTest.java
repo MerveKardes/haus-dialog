@@ -1,6 +1,9 @@
 package de.mervekardes.backend.user;
 
-import de.mervekardes.backend.user.dto.CraftsmanResponse;
+import de.mervekardes.backend.ticket.TicketRepository;
+import de.mervekardes.backend.ticket.TicketStatus;
+import de.mervekardes.backend.ticket.dto.AssigneeJobCount;
+import de.mervekardes.backend.user.dto.CraftsmanSummaryResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +24,9 @@ class CraftsmanServiceTest {
     @Mock
     private AppUserRepository appUserRepository;
 
+    @Mock
+    private TicketRepository ticketRepository;
+
     private CraftsmanService craftsmanService;
 
     private AppUser glazier;
@@ -28,7 +34,7 @@ class CraftsmanServiceTest {
 
     @BeforeEach
     void setUp() {
-        craftsmanService = new CraftsmanService(appUserRepository);
+        craftsmanService = new CraftsmanService(appUserRepository, ticketRepository);
 
         glazier = withId(3L, AppUser.craftsman("max@glaserei.example", "hash", "Max Schmidt",
                 "Glaserei Schmidt", Trade.GLAZIER));
@@ -37,15 +43,17 @@ class CraftsmanServiceTest {
     }
 
     @Test
-    void getCraftsmen_withoutTrade_returnsAllCraftsmen() {
+    void getCraftsmen_withoutTrade_returnsAllCraftsmenWithOpenJobs() {
         when(appUserRepository.findAllByRoleOrderByCompanyNameAsc(Role.CRAFTSMAN))
                 .thenReturn(List.of(glazier, plumber));
+        when(ticketRepository.countPerAssignee(TicketStatus.IN_PROGRESS))
+                .thenReturn(List.of(new AssigneeJobCount(3L, 2L)));
 
-        List<CraftsmanResponse> result = craftsmanService.getCraftsmen(null);
+        List<CraftsmanSummaryResponse> result = craftsmanService.getCraftsmen(null);
 
         assertThat(result).containsExactly(
-                new CraftsmanResponse(3L, "Max Schmidt", "Glaserei Schmidt", Trade.GLAZIER),
-                new CraftsmanResponse(4L, "Emre Yılmaz", "Sanitär Yılmaz", Trade.PLUMBER));
+                new CraftsmanSummaryResponse(3L, "Max Schmidt", "Glaserei Schmidt", Trade.GLAZIER, 2L),
+                new CraftsmanSummaryResponse(4L, "Emre Yılmaz", "Sanitär Yılmaz", Trade.PLUMBER, 0L));
         verify(appUserRepository, never()).findAllByRoleAndTradeOrderByCompanyNameAsc(any(), any());
     }
 
@@ -53,11 +61,13 @@ class CraftsmanServiceTest {
     void getCraftsmen_withTrade_returnsOnlyThatTrade() {
         when(appUserRepository.findAllByRoleAndTradeOrderByCompanyNameAsc(Role.CRAFTSMAN, Trade.GLAZIER))
                 .thenReturn(List.of(glazier));
+        when(ticketRepository.countPerAssignee(TicketStatus.IN_PROGRESS))
+                .thenReturn(List.of(new AssigneeJobCount(3L, 1L), new AssigneeJobCount(4L, 5L)));
 
-        List<CraftsmanResponse> result = craftsmanService.getCraftsmen(Trade.GLAZIER);
+        List<CraftsmanSummaryResponse> result = craftsmanService.getCraftsmen(Trade.GLAZIER);
 
         assertThat(result).containsExactly(
-                new CraftsmanResponse(3L, "Max Schmidt", "Glaserei Schmidt", Trade.GLAZIER));
+                new CraftsmanSummaryResponse(3L, "Max Schmidt", "Glaserei Schmidt", Trade.GLAZIER, 1L));
         verify(appUserRepository, never()).findAllByRoleOrderByCompanyNameAsc(any());
     }
 

@@ -117,6 +117,15 @@
     "submitting": "Saving...",
     "saved": "Request saved"
   },
+  "craftsmen": {
+    "title": "Craftsmen",
+    "intro": "External companies that take on jobs in the complex.",
+    "tradeFilter": "Trade",
+    "openJobs_one": "{{count}} open job",
+    "openJobs_other": "{{count}} open jobs",
+    "noOpenJobs": "No open jobs",
+    "empty": "There are no craftsmen for this trade."
+  },
   "ticketDetail": {
     "back": "← Back to requests",
     "notFound": "This request was not found.",

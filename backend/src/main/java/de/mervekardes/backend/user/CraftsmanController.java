@@ -1,6 +1,6 @@
 package de.mervekardes.backend.user;
 
-import de.mervekardes.backend.user.dto.CraftsmanResponse;
+import de.mervekardes.backend.user.dto.CraftsmanSummaryResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ public class CraftsmanController {
     private final CraftsmanService craftsmanService;
 
     @GetMapping
-    public List<CraftsmanResponse> getCraftsmen(@RequestParam(required = false) Trade trade) {
+    public List<CraftsmanSummaryResponse> getCraftsmen(@RequestParam(required = false) Trade trade) {
         return craftsmanService.getCraftsmen(trade);
     }
 }

@@ -3,6 +3,7 @@ import AppLayout from './components/AppLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import AuthProvider from './context/AuthProvider'
 import ComingSoonPage from './pages/ComingSoonPage'
+import CraftsmenPage from './pages/craftsmen/CraftsmenPage'
 import DashboardPage from './pages/DashboardPage'
 import JobDetailPage from './pages/jobs/JobDetailPage'
 import JobListPage from './pages/jobs/JobListPage'
@@ -37,7 +38,7 @@ function App() {
               </Route>
 
               <Route element={<ProtectedRoute roles={['MANAGER']} />}>
-                <Route path="verwaltung/handwerker" element={<ComingSoonPage title="nav.craftsmen" />} />
+                <Route path="verwaltung/handwerker" element={<CraftsmenPage />} />
                 <Route path="verwaltung/zahlungen" element={<ComingSoonPage title="nav.payments" />} />
                 <Route path="verwaltung/haeuser" element={<ComingSoonPage title="nav.buildings" />} />
               </Route>
