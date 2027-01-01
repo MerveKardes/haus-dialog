@@ -5,6 +5,7 @@ import type {
   Ticket,
   TicketFilters,
   TicketStatus,
+  UpdateTicketRequest,
 } from '../types/ticket'
 
 export async function getTickets(filters: TicketFilters = {}): Promise<Ticket[]> {
@@ -19,6 +20,11 @@ export async function getTicket(id: number): Promise<Ticket> {
 
 export async function createTicket(request: CreateTicketRequest): Promise<Ticket> {
   const response = await client.post<Ticket>('/tickets', request)
+  return response.data
+}
+
+export async function updateTicket(id: number, request: UpdateTicketRequest): Promise<Ticket> {
+  const response = await client.put<Ticket>(`/tickets/${id}`, request)
   return response.data
 }
 

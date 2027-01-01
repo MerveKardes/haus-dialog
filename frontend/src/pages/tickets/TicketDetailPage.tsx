@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
-import { CalendarClock, CalendarPlus, MapPin } from 'lucide-react'
+import { CalendarClock, CalendarPlus, MapPin, Pencil } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { getTicket, updateTicketStatus } from '../../api/tickets'
@@ -125,7 +125,15 @@ function TicketDetailPage() {
 
       <div className="ticket-detail-header">
         <h1>{ticket.title}</h1>
-        <StatusBadge status={ticket.status} />
+        <div className="ticket-detail-header-side">
+          <StatusBadge status={ticket.status} />
+          {isTenant && ticket.status === 'OPEN' && (
+            <Link to={`/meldungen/${ticket.id}/bearbeiten`} className="button button-secondary ticket-edit-link">
+              <Pencil size={16} aria-hidden="true" />
+              {t('ticketDetail.edit')}
+            </Link>
+          )}
+        </div>
       </div>
 
       <p className="ticket-detail-meta">

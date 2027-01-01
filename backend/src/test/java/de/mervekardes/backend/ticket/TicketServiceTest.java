@@ -12,6 +12,7 @@ import de.mervekardes.backend.ticket.dto.PickAppointmentRequest;
 import de.mervekardes.backend.ticket.dto.ProposeAppointmentsRequest;
 import de.mervekardes.backend.ticket.dto.TicketFilter;
 import de.mervekardes.backend.ticket.dto.TicketResponse;
+import de.mervekardes.backend.ticket.dto.UpdateTicketRequest;
 import de.mervekardes.backend.ticket.dto.UpdateTicketStatusRequest;
 import de.mervekardes.backend.user.AppUser;
 import de.mervekardes.backend.user.AppUserRepository;
@@ -263,6 +264,69 @@ class TicketServiceTest {
 
         assertThatThrownBy(() -> ticketService.createTicket(tenantWithoutApartment.getEmail(), request))
                 .isInstanceOf(IllegalStateException.class);
+        verify(ticketRepository, never()).save(any());
+    }
+
+    // updateTicket
+
+    @Test
+    void updateTicket_asOwnerWhileOpen_changesAllFieldsAndSaves() {
+        loggedIn(tenant);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        when(ticketRepository.save(ticket)).thenReturn(ticket);
+        UpdateTicketRequest request = new UpdateTicketRequest(
+                "Garagentor klemmt", "Tor geht nur halb auf", TicketCategory.OTHER, TicketLocation.GARAGE);
+
+        TicketResponse result = ticketService.updateTicket(tenant.getEmail(), 1L, request);
+
+        assertThat(ticket.getTitle()).isEqualTo("Garagentor klemmt");
+        assertThat(ticket.getDescription()).isEqualTo("Tor geht nur halb auf");
+        assertThat(ticket.getCategory()).isEqualTo(TicketCategory.OTHER);
+        assertThat(ticket.getLocation()).isEqualTo(TicketLocation.GARAGE);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.OPEN);
+        assertThat(result.title()).isEqualTo("Garagentor klemmt");
+    }
+
+    @Test
+    void updateTicket_asOtherTenant_throwsForbiddenAndDoesNotSave() {
+        loggedIn(otherTenant);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        UpdateTicketRequest request = updateRequest();
+
+        assertThatThrownBy(() -> ticketService.updateTicket(otherTenant.getEmail(), 1L, request))
+                .isInstanceOf(ForbiddenException.class)
+                .hasFieldOrPropertyWithValue("code", "TICKET_ACCESS_DENIED");
+        assertThat(ticket.getTitle()).isEqualTo("Fenster kaputt");
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = TicketStatus.class, names = {"IN_PROGRESS", "DONE"})
+    void updateTicket_whenNotOpen_throwsBadRequestAndDoesNotSave(TicketStatus status) {
+        loggedIn(tenant);
+        Ticket ticket = ticketCreatedBy(1L, tenant);
+        ticket.setStatus(status);
+        when(ticketRepository.findById(1L)).thenReturn(Optional.of(ticket));
+        UpdateTicketRequest request = updateRequest();
+
+        assertThatThrownBy(() -> ticketService.updateTicket(tenant.getEmail(), 1L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasFieldOrPropertyWithValue("code", "TICKET_NOT_EDITABLE");
+        assertThat(ticket.getTitle()).isEqualTo("Fenster kaputt");
+        verify(ticketRepository, never()).save(any());
+    }
+
+    @Test
+    void updateTicket_whenTicketDoesNotExist_throwsNotFoundException() {
+        loggedIn(tenant);
+        when(ticketRepository.findById(99L)).thenReturn(Optional.empty());
+        UpdateTicketRequest request = updateRequest();
+
+        assertThatThrownBy(() -> ticketService.updateTicket(tenant.getEmail(), 99L, request))
+                .isInstanceOf(NotFoundException.class)
+                .hasFieldOrPropertyWithValue("code", "TICKET_NOT_FOUND");
         verify(ticketRepository, never()).save(any());
     }
 
@@ -828,6 +892,10 @@ class TicketServiceTest {
         assertThatThrownBy(() -> ticketService.pickAppointment(tenant.getEmail(), 99L, request))
                 .isInstanceOf(NotFoundException.class);
         verify(ticketRepository, never()).save(any());
+    }
+
+    private static UpdateTicketRequest updateRequest() {
+        return new UpdateTicketRequest("Neuer Titel", "Neue Beschreibung", TicketCategory.OTHER, TicketLocation.GARAGE);
     }
 
     private void loggedIn(AppUser user) {

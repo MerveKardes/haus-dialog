@@ -29,7 +29,8 @@
     "label": "Breadcrumb",
     "management": "Management",
     "new": "New",
-    "number": "No. {{id}}"
+    "number": "No. {{id}}",
+    "edit": "Edit"
   },
   "language": {
     "label": "Language"
@@ -73,7 +74,8 @@
     "INVALID_APPOINTMENT_WINDOW": "An appointment must end after it starts.",
     "APPOINTMENT_IN_PAST": "An appointment is in the past.",
     "APPOINTMENT_SLOT_TAKEN": "You already have another appointment in this time window.",
-    "PROPOSAL_NOT_FOUND": "This proposed appointment is no longer valid. Please reload the page."
+    "PROPOSAL_NOT_FOUND": "This proposed appointment is no longer valid. Please reload the page.",
+    "TICKET_NOT_EDITABLE": "This request is already being handled and can no longer be changed. Please add further information as a comment."
   },
   "dashboard": {
     "title": "Overview",
@@ -108,6 +110,13 @@
     "sent": "Report sent",
     "cancel": "Cancel"
   },
+  "ticketEdit": {
+    "title": "Edit request",
+    "back": "← Back to the request",
+    "submit": "Save changes",
+    "submitting": "Saving...",
+    "saved": "Request saved"
+  },
   "ticketDetail": {
     "back": "← Back to requests",
     "notFound": "This request was not found.",
@@ -141,7 +150,8 @@
     "stripChoose": "Please choose an appointment",
     "stripProposals_one": "{{company}} has proposed {{count}} appointment.",
     "stripProposals_other": "{{company}} has proposed {{count}} appointments.",
-    "changeAppointmentHint": "The appointment no longer suits you? Write a comment below and the craftsman will propose new times."
+    "changeAppointmentHint": "The appointment no longer suits you? Write a comment below and the craftsman will propose new times.",
+    "edit": "Edit"
   },
   "pickAppointment": {
     "title": "Which appointment suits you?",

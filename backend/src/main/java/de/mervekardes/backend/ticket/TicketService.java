@@ -35,6 +35,7 @@ public class TicketService {
     private static final String APPOINTMENT_IN_PAST = "APPOINTMENT_IN_PAST";
     private static final String APPOINTMENT_SLOT_TAKEN = "APPOINTMENT_SLOT_TAKEN";
     private static final String PROPOSAL_NOT_FOUND = "PROPOSAL_NOT_FOUND";
+    private static final String TICKET_NOT_EDITABLE = "TICKET_NOT_EDITABLE";
 
     private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
 
@@ -89,6 +90,22 @@ public class TicketService {
         Ticket ticket = ticketMapper.toEntity(request);
         ticket.setCreatedBy(tenant);
         ticket.setApartment(tenant.getApartment());
+
+        return ticketMapper.toResponse(ticketRepository.save(ticket));
+    }
+
+    public TicketResponse updateTicket(String email, Long id, UpdateTicketRequest request) {
+        AppUser currentUser = findUser(email);
+        Ticket ticket = findAccessibleTicket(currentUser, id);
+
+        if (ticket.getStatus() != TicketStatus.OPEN) {
+            throw new BadRequestException(TICKET_NOT_EDITABLE, "Ticket " + id + " can only be edited while open");
+        }
+
+        ticket.setTitle(request.title());
+        ticket.setDescription(request.description());
+        ticket.setCategory(request.category());
+        ticket.setLocation(request.location());
 
         return ticketMapper.toResponse(ticketRepository.save(ticket));
     }

@@ -321,6 +321,79 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Ticket 999999 not found"));
     }
 
+    // PUT /api/tickets/{id}
+
+    @Test
+    void updateTicket_asOwnerWhileOpen_returns200AndSavesChanges() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+        Instant createdAt = ticket.getCreatedAt();
+        Instant updatedAt = ticket.getUpdatedAt();
+
+        mockMvc.perform(put("/api/tickets/{id}", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson("Fenster im Bad kaputt")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Fenster im Bad kaputt"))
+                .andExpect(jsonPath("$.description").value("Scheibe hat einen Sprung"))
+                .andExpect(jsonPath("$.category").value("WINDOWS_DOORS"))
+                .andExpect(jsonPath("$.location").value("APARTMENT"))
+                .andExpect(jsonPath("$.status").value("OPEN"));
+
+        Ticket saved = ticketRepository.findById(ticket.getId()).orElseThrow();
+        assertThat(saved.getTitle()).isEqualTo("Fenster im Bad kaputt");
+        assertThat(saved.getCreatedAt()).isEqualTo(createdAt);
+        assertThat(saved.getUpdatedAt()).isAfter(updatedAt);
+    }
+
+    @Test
+    @WithMockUser(username = OTHER_TENANT, roles = "TENANT")
+    void updateTicket_ofOtherTenant_returns403AndKeepsTicket() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(put("/api/tickets/{id}", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson("Fremd geändert")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("TICKET_ACCESS_DENIED"));
+
+        assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getTitle()).isEqualTo("Fenster kaputt");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"IN_PROGRESS", "DONE"})
+    void updateTicket_whenNotOpen_returns400TicketNotEditable(TicketStatus status) throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", status);
+
+        mockMvc.perform(put("/api/tickets/{id}", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson("Zu spät geändert")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("TICKET_NOT_EDITABLE"));
+
+        assertThat(ticketRepository.findById(ticket.getId()).orElseThrow().getTitle()).isEqualTo("Fenster kaputt");
+    }
+
+    @Test
+    void updateTicket_withBlankTitle_returns400ValidationFailed() throws Exception {
+        Ticket ticket = saveTicket("Fenster kaputt", TicketStatus.OPEN);
+
+        mockMvc.perform(put("/api/tickets/{id}", ticket.getId()).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson(" ")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").value("title: must not be blank"));
+    }
+
+    @Test
+    void updateTicket_withUnknownId_returns404() throws Exception {
+        mockMvc.perform(put("/api/tickets/{id}", 999999).with(csrfCookieAndHeader())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson("Fenster kaputt")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("TICKET_NOT_FOUND"));
+    }
+
     // PATCH /api/tickets/{id}/status
 
     @Test
@@ -836,6 +909,7 @@ class TicketControllerIntegrationTest {
             GET   | /api/tickets
             GET   | /api/tickets/1
             POST  | /api/tickets
+            PUT   | /api/tickets/1
             PATCH | /api/tickets/1/status
             PATCH | /api/tickets/1/assignee
             PUT   | /api/tickets/1/appointment-proposals
@@ -874,6 +948,17 @@ class TicketControllerIntegrationTest {
             ticket.getProposals().add(new AppointmentProposal(ticket, start, start.plus(Duration.ofHours(3))));
         }
         return ticketRepository.save(ticket);
+    }
+
+    private static String updateJson(String title) {
+        return """
+                {
+                  "title": "%s",
+                  "description": "Scheibe hat einen Sprung",
+                  "category": "WINDOWS_DOORS",
+                  "location": "APARTMENT"
+                }
+                """.formatted(title);
     }
 
     private static String pickJson(Long proposalId) {

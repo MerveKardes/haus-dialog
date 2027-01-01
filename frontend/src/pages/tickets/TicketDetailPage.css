@@ -24,8 +24,22 @@
   overflow-wrap: anywhere;
 }
 
+.ticket-detail-header-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .ticket-detail-header .status-badge {
   margin-top: 6px;
+}
+
+.ticket-detail-header-side .status-badge {
+  margin-top: 0;
+}
+
+.ticket-edit-link {
+  gap: 6px;
 }
 
 .ticket-detail-meta {

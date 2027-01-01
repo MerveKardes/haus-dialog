@@ -67,6 +67,8 @@ export type CreateTicketRequest = {
   location: TicketLocation
 }
 
+export type UpdateTicketRequest = CreateTicketRequest
+
 export type UpdateTicketStatusRequest = {
   status: TicketStatus
 }

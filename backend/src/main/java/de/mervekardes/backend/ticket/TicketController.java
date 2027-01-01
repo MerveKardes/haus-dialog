@@ -42,6 +42,12 @@ public class TicketController {
                 .body(response);
     }
 
+    @PutMapping("/{id}")
+    public TicketResponse updateTicket(@PathVariable Long id, @Valid @RequestBody UpdateTicketRequest request,
+                                       Authentication authentication) {
+        return ticketService.updateTicket(authentication.getName(), id, request);
+    }
+
     @PatchMapping("/{id}/status")
     public TicketResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateTicketStatusRequest request,
                                        Authentication authentication) {

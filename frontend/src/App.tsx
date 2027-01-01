@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import TicketListPage from './pages/tickets/TicketListPage'
 import TicketCreatePage from './pages/tickets/TicketCreatePage'
+import TicketEditPage from './pages/tickets/TicketEditPage'
 import TicketDetailPage from './pages/tickets/TicketDetailPage'
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
 
               <Route element={<ProtectedRoute roles={['TENANT']} />}>
                 <Route path="meldungen/neu" element={<TicketCreatePage />} />
+                <Route path="meldungen/:id/bearbeiten" element={<TicketEditPage />} />
                 <Route path="mietkonto" element={<ComingSoonPage title="nav.rentAccount" />} />
               </Route>
 

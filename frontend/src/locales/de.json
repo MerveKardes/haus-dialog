@@ -29,7 +29,8 @@
     "label": "Brotkrumen",
     "management": "Verwaltung",
     "new": "Neu",
-    "number": "Nr. {{id}}"
+    "number": "Nr. {{id}}",
+    "edit": "Bearbeiten"
   },
   "language": {
     "label": "Sprache"
@@ -73,7 +74,8 @@
     "INVALID_APPOINTMENT_WINDOW": "Das Ende eines Termins muss nach seinem Beginn liegen.",
     "APPOINTMENT_IN_PAST": "Ein Termin liegt in der Vergangenheit.",
     "APPOINTMENT_SLOT_TAKEN": "In diesem Zeitfenster haben Sie schon einen anderen Termin.",
-    "PROPOSAL_NOT_FOUND": "Dieser Terminvorschlag gilt nicht mehr. Bitte laden Sie die Seite neu."
+    "PROPOSAL_NOT_FOUND": "Dieser Terminvorschlag gilt nicht mehr. Bitte laden Sie die Seite neu.",
+    "TICKET_NOT_EDITABLE": "Diese Meldung wird schon bearbeitet und kann nicht mehr geändert werden. Weitere Informationen schreiben Sie bitte als Kommentar."
   },
   "dashboard": {
     "title": "Übersicht",
@@ -108,6 +110,13 @@
     "sent": "Meldung gesendet",
     "cancel": "Abbrechen"
   },
+  "ticketEdit": {
+    "title": "Meldung bearbeiten",
+    "back": "← Zurück zur Meldung",
+    "submit": "Änderungen speichern",
+    "submitting": "Wird gespeichert...",
+    "saved": "Meldung gespeichert"
+  },
   "ticketDetail": {
     "back": "← Zurück zu den Meldungen",
     "notFound": "Diese Meldung wurde nicht gefunden.",
@@ -141,7 +150,8 @@
     "stripChoose": "Bitte Termin wählen",
     "stripProposals_one": "{{company}} hat {{count}} Termin vorgeschlagen.",
     "stripProposals_other": "{{company}} hat {{count}} Termine vorgeschlagen.",
-    "changeAppointmentHint": "Termin passt doch nicht? Schreiben Sie unten einen Kommentar, dann schlägt der Handwerker neue Termine vor."
+    "changeAppointmentHint": "Termin passt doch nicht? Schreiben Sie unten einen Kommentar, dann schlägt der Handwerker neue Termine vor.",
+    "edit": "Bearbeiten"
   },
   "pickAppointment": {
     "title": "Welcher Termin passt Ihnen?",

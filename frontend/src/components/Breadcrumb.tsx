@@ -33,6 +33,10 @@ function Breadcrumb() {
       crumbs.push({ label: t('breadcrumb.new') })
     } else if (/^\d+$/.test(rest)) {
       crumbs.push({ label: t('breadcrumb.number', { id: rest }) })
+    } else if (/^\d+\/bearbeiten$/.test(rest)) {
+      const id = rest.split('/')[0]
+      crumbs.push({ label: t('breadcrumb.number', { id }), to: `${item.to}/${id}` })
+      crumbs.push({ label: t('breadcrumb.edit') })
     }
   } else {
     crumbs.push({ label: t('notFound.title') })
