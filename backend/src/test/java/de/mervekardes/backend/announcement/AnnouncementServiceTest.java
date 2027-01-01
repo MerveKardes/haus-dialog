@@ -10,10 +10,10 @@ import de.mervekardes.backend.user.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
 
@@ -40,7 +40,6 @@ class AnnouncementServiceTest {
     @Mock
     private BuildingRepository buildingRepository;
 
-    @InjectMocks
     private AnnouncementService announcementService;
 
     private AppUser manager;
@@ -48,6 +47,8 @@ class AnnouncementServiceTest {
 
     @BeforeEach
     void setUp() {
+        announcementService = new AnnouncementService(announcementRepository, appUserRepository, buildingRepository,
+                Clock.systemUTC());
         manager = AppUser.manager(MANAGER_EMAIL, "hash", "Sabine Weber");
         building = new Building("Haus 7", "Lindenhofstraße 7");
     }

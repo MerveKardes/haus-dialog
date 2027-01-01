@@ -1,6 +1,7 @@
 package de.mervekardes.backend.announcement;
 
 import de.mervekardes.backend.TestcontainersConfiguration;
+import de.mervekardes.backend.announcement.dto.AnnouncementResponse;
 import de.mervekardes.backend.building.Building;
 import de.mervekardes.backend.building.BuildingRepository;
 import de.mervekardes.backend.user.AppUser;
@@ -16,7 +17,12 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.List;
 
 import static de.mervekardes.backend.security.CsrfTestSupport.csrfCookieAndHeader;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -109,6 +115,42 @@ class AnnouncementControllerIntegrationTest {
         mockMvc.perform(get("/api/announcements").param("category", "PARTY"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    // GET /api/announcements?upcoming=true
+
+    @Test
+    void getAllAnnouncements_upcoming_returnsTodayAndLaterSortedByEventDate() {
+        save("Ohne Datum", null);
+        save("Übermorgen", LocalDate.of(2027, 1, 17));
+        save("Heute", LocalDate.of(2027, 1, 15));
+        save("Gestern", LocalDate.of(2027, 1, 14));
+        save("Morgen", LocalDate.of(2027, 1, 16));
+
+        assertThat(upcomingTitlesAt("2027-01-15T09:00:00Z")).containsExactly("Heute", "Morgen", "Übermorgen");
+    }
+
+    @Test
+    void getAllAnnouncements_upcoming_usesGermanDateJustAfterMidnight() {
+        save("14. Januar", LocalDate.of(2027, 1, 14));
+        save("15. Januar", LocalDate.of(2027, 1, 15));
+
+        assertThat(upcomingTitlesAt("2027-01-14T22:59:00Z")).containsExactly("14. Januar", "15. Januar");
+        assertThat(upcomingTitlesAt("2027-01-14T23:30:00Z")).containsExactly("15. Januar");
+    }
+
+    @Test
+    @WithMockUser(username = TENANT, roles = "TENANT")
+    void getAllAnnouncements_upcomingParam_filtersByDateAndBuilding() throws Exception {
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Berlin"));
+        save("Später", AnnouncementCategory.KITA, null, today.plusDays(20));
+        save("Bald", AnnouncementCategory.GARAGE, ownBuilding, today.plusDays(10));
+        save("Vorbei", AnnouncementCategory.GARAGE, null, today.minusDays(10));
+        save("Anderes Haus", AnnouncementCategory.GARAGE, otherBuilding, today.plusDays(10));
+
+        mockMvc.perform(get("/api/announcements").param("upcoming", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].title", contains("Bald", "Später")));
     }
 
     // POST /api/announcements
@@ -224,8 +266,25 @@ class AnnouncementControllerIntegrationTest {
     }
 
     private Announcement save(String title, AnnouncementCategory category, Building building) {
-        return announcementRepository.save(new Announcement(title, "Text", category, LocalDate.of(2027, 1, 15),
-                building, user(MANAGER)));
+        return save(title, category, building, LocalDate.of(2027, 1, 15));
+    }
+
+    private void save(String title, LocalDate eventDate) {
+        save(title, AnnouncementCategory.GENERAL, null, eventDate);
+    }
+
+    private Announcement save(String title, AnnouncementCategory category, Building building, LocalDate eventDate) {
+        return announcementRepository.save(new Announcement(title, "Text", category, eventDate, building,
+                user(MANAGER)));
+    }
+
+    private List<String> upcomingTitlesAt(String now) {
+        AnnouncementService service = new AnnouncementService(announcementRepository, appUserRepository,
+                buildingRepository, Clock.fixed(Instant.parse(now), ZoneOffset.UTC));
+
+        return service.getAllAnnouncements(MANAGER, null, true).stream()
+                .map(AnnouncementResponse::title)
+                .toList();
     }
 
     private static String announcementJson(String title, String category, Long buildingId) {

@@ -20,8 +20,9 @@ public class AnnouncementController {
 
     @GetMapping
     public List<AnnouncementResponse> getAllAnnouncements(@RequestParam(required = false) AnnouncementCategory category,
+                                                          @RequestParam(defaultValue = "false") boolean upcoming,
                                                           Authentication authentication) {
-        return announcementService.getAllAnnouncements(authentication.getName(), category);
+        return announcementService.getAllAnnouncements(authentication.getName(), category, upcoming);
     }
 
     @PostMapping
